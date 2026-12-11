@@ -1,1 +1,7 @@
-# Contrasting-Engagement
+# Contrasting Engagement
+
+*Can a personalized color palette (found through adaptive testing) improve reaction time and accuracy compared to standard black-white screens?*
+
+In this world, surrounded by devices, all tests and quizzes are usually done on a black-white digital platform.  However, everything has room for customization.  By changing the color palette, it may make passages easier to read and improve test scores overall.  With this project, users will be able to get a color palette for themselves with under five minutes of work.  By using a penalty-adjusted score based on performance, we are able to narrow down the possible colors algorithmically and make sets of colors that are special to you.  By bridging software engineering and behavioral/psychological science, this program allows us to learn more about human behavior and traits and have the opportunity to improve day-to-day lives.
+
+We hypothesize that a personalized color palette (that we will find using our survey program) will improve reaction time and accuracy, compared to standard black-white colorways.  This is hypothesized because the preferential colors the relationships are objectively chosen based on performance.  We do recognize the limitations, both in the available color combinations and the short-term time frame, but we hope to show that using these palettes will improve scores and times in these short tests.  
