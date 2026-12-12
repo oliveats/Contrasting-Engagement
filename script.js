@@ -10,3 +10,15 @@ const CONFIG = {
 };
 
 // I added Jquery
+const state = {
+  startTime: 0,
+  scutoff: null,
+  winningmode: null,
+  winninghue: null,
+  winningcontrast: 9.5,
+  winningsaturation: null,
+  stepDown: 1.0,
+  stepUp: 2.0,
+  streak: 0,
+  results: [],
+};
