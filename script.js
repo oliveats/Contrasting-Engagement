@@ -22,3 +22,8 @@ const state = {
   streak: 0,
   results: [],
 };
+
+function calcPenalty(r, isCorrect) {
+  return isCorrect ? r : r + CONFIG.PENALTY;
+}
+
