@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <h1>How Was Your Day?</h1>
+        <form action="https://www.google.com/search?q=how+to+have+a+good+day&oq=how+to+have+a+good+day" method="POST">
+            <p>A little form to see how your day was for future reference.</p>
+            <hr>
+          <div class="stars">
+              <input type="number" name="out of 10 stars" id="out of 10 stars" min="0" max="10"></input>
+              <label for="out of 10 stars">How would you rate your day out of 10?</label>
+          </div>
+          <hr>
+          <div class="day">
+              <label for="What happened?">What happened during your day?</label>
+              <br>
+              <textarea id="What happened?" name="What happened?" rows="4" cols="50"></textarea>
+          </div>      
+          <hr>
+          <div class="tomorrow's day">
+              <label for="Tomorrow">What are you going to do tomorrow?</label>
+              <br>
+              <textarea id="Tomorrow?" name="Tomorrow" rows="4" cols="50"></textarea>
+          </div>
+          <hr>
+          <div class="good/bad">
+              <label for="Good bad range">Would you rate your day good or bad?</label>
+              <br>
+              <span>Bad</span>
+              <input type="range" value="50" min="0" max="100" step="1" id="Good bad range">
+              <span>Good</span>
+          </div>
+          <hr>
+          <div class="mood">
+              <label for="mood">What was your mood today?</label>
+              <br>
+              <input list="moods" id="mood" name="moods">
+              <datalist id="moods">
+                  <option value="Calm"></option>
+                  <option value="Irritable"></option>
+                  <option value="Cheerful"></option>
+                  <option value="Overwhelmed"></option>
+                  <option value="Happy"></option>
+              </datalist>
+          </div>
+          <hr>
+          <div class="energy">
+              <label for="energy">How was your energy today? 1-10</label>
+              <br>
+              <label for="energy 1">1</label>
+              <input type="radio" id="energy 1" name="1">
+              <label for="energy 2">2</label>
+              <input type="radio" id="energy 2" name="2"
+              <label for="energy 3">3</label>
+              <input type="radio" id="energy 3" name="3">
+              <label for="energy 4">4</label>
+              <input type="radio" id="energy 4" name="4">
+              <label for="energy 5">5</label>
+              <input type="radio" id="energy 5" name="5">
+              <br>
+              <label for="energy 6">6</label>
+              <input type="radio" id="energy 6" name="6">
+              <label for="energy 7">7</label>
+              <input type="radio" id="energy 7" name="7">
+              <label for="energy 8">8</label>
+              <input type="radio" id="energy 8" name="8">
+              <label for="energy 9">9</label>
+              <input type="radio" id="energy 9" name="9">
+              <label for="energy 10">10</label>
+              <input type="radio" id="energy 10" name="10">
+          </div>
+          <hr>
+          <div class="challenge">
+              <label for="challenges">What challenges did you face in your day?</label>
+              <br>
+              <textarea id="challenges" name="challenges" cols="50" rows="4"></textarea>
+          </div>
+          <hr>
+          <div class="productiveness">
+              <label for="checkbox">How was your day today? (Check all that apply)</label>
+              <br>
+              <label for="stressful">Stressful</label>
+              <input type="checkbox" id="stressful" name="stressful" value="stressful">
+              <br>
+              <label for="productive">Productive</label>
+              <input type="checkbox" id="productive" name="productive" value="productive">
+              <br>
+              <label for="boring">Boring</label>
+              <input type="checkbox" id="boring" name="boring" value="boring">
+              <br>
+              <label for="carefree">Carefree</label>
+              <input type="checkbox" id="carefree" name="carefree" value="carefree">
+              <br>
+              <label for="unsuccessful">Unsuccessful</label>
+              <input type="checkbox" id="unsuccessful" name="unsuccessful" value="unsuccessful">
+              <br>
+              <label for="interesting">Interesting</label>
+              <input type="checkbox" id="interesting" name="interesting" value="interesting">
+          </div>   
+          <hr>
+          <div class="productivenessness">
+              <label for="productiveness">How productive were you today out of 10?</label>
+              <input type="number" id="productiveness" name="productiveness" min="0" max="10">
+          </div>
+          <hr>
+          <div class="submission">
+            <input type="submit" value="Done">
+          </div>
+        </form>
+    </body>
+</html>
