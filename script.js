@@ -8,3 +8,5 @@ const CONFIG = {
   CONTRASTSTART: 9.5,
   CONTRASTMIN: 4.5,
 };
+
+// I added Jquery
