@@ -17,8 +17,8 @@ const state = {
   winninghue: null,
   winningcontrast: 9.5,
   winningsaturation: null,
-  stepDown: 1.0,
-  stepUp: 2.0,
+  stepDown: 2.0,
+  stepUp: 1.0,
   streak: 0,
   results: [],
 };
