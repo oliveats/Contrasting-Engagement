@@ -3,7 +3,7 @@
 }
 
 .light {
-    background-color: hsl(0, 0%, 95%);
+    background-color: hsl(0, 0%, 78%);
     color: hsl(0, 0%, 8.64%);
 }
 
@@ -13,6 +13,6 @@
 }
 
 .amber {
-  background-color: hsl(35, 100%, 95%);
-  color: hsl(35, 100%, 8.64%);
+  background-color: hsl(35, 50%, 78%);
+  color: hsl(35, 50%, 8.21%);
 }
