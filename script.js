@@ -30,12 +30,12 @@ function calcPenalty(r, isCorrect) {
 var generalColor = $('body')
 
 function lightAmber() {
-  $('.amber').css('background-color', 'hsl(35, 100%, 95%)');
+  $('.amber').css('background-color', 'hsl(35, 50%, 78%)');
   $('.amber').css('color', 'hsl(35, 100%, 8.64%)')
 }
 
 function darkAmber() {
-  $('.amber').css('background-color', 'hsl(35, 100%, 12%)');
-  $('.amber').css('color', 'hsl(35, 100%, 100%)');
+  $('.amber').css('background-color', 'hsl(35, 50%, 12%)');
+  $('.amber').css('color', 'hsl(35, 50%, 100%)');
 }
 
