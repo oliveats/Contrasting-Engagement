@@ -27,3 +27,15 @@ function calcPenalty(r, isCorrect) {
   return isCorrect ? r : r + CONFIG.PENALTY;
 }
 
+var generalColor = $('body')
+
+function lightAmber() {
+  $('.amber').css('background-color', 'hsl(35, 100%, 95%)');
+  $('.amber').css('color', 'hsl(35, 100%, 8.64%)')
+}
+
+function darkAmber() {
+  $('.amber').css('background-color', 'hsl(35, 100%, 12%)');
+  $('.amber').css('color', 'hsl(35, 100%, 100%)');
+}
+
