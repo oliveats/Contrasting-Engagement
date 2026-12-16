@@ -59,6 +59,19 @@ function hslToRgb(h, s, l) {
   ];
 }
 
+function getRelativeLuminance(h, s, l) {
+  const [r, g, b] = hslToRgb(h, s, l).map((channel) => {
+    const c = channel / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  function getContrastRatio(hsl1, hsl2) {
+  const lum1 = getRelativeLuminance(...hsl1);
+  const lum2 = getRelativeLuminance(...hsl2);
+  const lighter = Math.max(lum1, lum2);
+  const darker = Math.min(lum1, lum2);
+  return (lighter + 0.05) / (darker + 0.05);
 
 let bgColor = `hsl(${hue}, ${saturation}%, ${brightness}%)`;
 
