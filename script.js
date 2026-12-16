@@ -1,6 +1,6 @@
 const CONFIG = {
   HUES: {amber: 35, sage: 145, slate: 210, violet: 240},
-  MODE: {light: 95, dark: 12},
+  MODE: {light: 78, dark: 12},
   CARDOFF: {light: 4, dark: 6},
   PENALTY: 1500,
   SPEEDX: 1.15,
@@ -9,7 +9,6 @@ const CONFIG = {
   CONTRASTMIN: 4.5,
 };
 
-// I added Jquery
 const state = {
   startTime: 0,
   scutoff: null,
@@ -27,15 +26,6 @@ function calcPenalty(r, isCorrect) {
   return isCorrect ? r : r + CONFIG.PENALTY;
 }
 
-var generalColor = $('body')
 
-function lightAmber() {
-  $('.amber').css('background-color', 'hsl(35, 50%, 78%)');
-  $('.amber').css('color', 'hsl(35, 100%, 8.64%)')
-}
 
-function darkAmber() {
-  $('.amber').css('background-color', 'hsl(35, 50%, 12%)');
-  $('.amber').css('color', 'hsl(35, 50%, 100%)');
-}
-
+let bgColor = `hsl(${hue}, ${saturation}%, ${brightness}%)`
