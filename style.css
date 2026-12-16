@@ -4,7 +4,7 @@
 
 .light {
     background-color: hsl(0, 0%, 78%);
-    color: hsl(0, 0%, 8.21%);
+    color: hsl(0, 0%, 7.09%);
 }
 
 .dark {
@@ -16,3 +16,90 @@
   background-color: hsl(35, 50%, 78%);
   color: hsl(35, 50%, 8.21%);
 }
+
+h1 {
+  font-family: "Sour Gummy", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+}
+
+legend {
+  font-family: "Sour Gummy", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+}
+
+label {
+  font-family: "Sour Gummy", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+}
+
+
+.question-typed {
+  font-family: "Sour Gummy", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+  border: 2px solid #595959;
+  background-color: #1a1e24;
+  border-radius: 15px;
+  display: flex;
+  align-content: center;
+  padding-left: 25px;
+  padding-top: 15px;
+  padding-bottom: 15px;
+  font-size: 50px;
+}
+
+.input-radio{
+  display: inline-block;
+  margin-right: 10px;
+  margin-top: 30px;
+  margin-bottom: 10px;
+}
+
+input[type=radio] {
+    display: flex;
+  }
+  input[type=radio] + label {
+    padding: 15px;
+    background-color: #1a1e24;
+    border: 2px solid #1a1e24;
+  }
+input[type=radio] + label:hover {
+    border: 2px solid red;
+  }
+  input[type=radio]:checked + label {
+    background-color: #6c5ce7ff;
+  }
+
+fieldset {
+  border: 2px solid #595959;
+  border-radius: 20px;
+  background-color: #1a1e24;
+  margin-bottom: 10px;
+}
+
+.question {
+  border: 2px solid #595959;
+  border-radius: 15px;
+  background-color: #262c36ff;
+  padding: 20px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  margin-left: 20px;
+  margin-right: 20px;
+}
+
+
+// Question- bold
+// options- normal
+// body-text/desc - light
