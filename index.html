@@ -6,39 +6,47 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, height=device-height" >
     <script src="script.js"></script>
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <link href="./style.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wdth,wght@0,100..125,100..900;1,100..125,100..900&display=swap" rel="stylesheet">
   </head>
-  <body class="amber"> <!-- The class of the body determines the bg color and the text color and can be changed with Jquery -->
-    <h1 class="title">HELLO WORLD</h1> 
-    
+  <body class="dark">
+    <h1><em>HELLO :)</em></h1>
     <form action="PLACEHOLDER" method="POST">
       <fieldset>
-        <legend>Section PLACEHOLDER</legend>
         
-        <div class="question-1">
-          <label for="question one">What will the question be?</label>
+        <div class="question">
+          <label class="question-typed" for="question one">0000O0</label>
+          <div class="input-radio">
+            <input type="radio" id="Q1 A1" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A1">Pos. 1</label>
+          </div>
+          <div class="input-radio">
+            <input type="radio" id="Q1 A2" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A2">Pos. 2</label>
+          </div>
+          <div class="input-radio">
+            <input type="radio" id="Q1 A3" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A3">Pos. 3</label>
+          </div>
           <br>
-          <label for="Q1 A1">Q1 Answer PLACEHOLDER</label>
-          <input type="radio" id="Q1 A1" name="Q1 placeholder" value="this text is being sent to the server when submitted">
-          <br>
-          <label for="Q1 A2">Q1 Answer PLACEHOLDER</label>
-          <input type="radio" id="Q1 A2" name="Q1 placeholder" value="this text is being sent to the server when submitted">
+          <div class="input-radio">
+            <input type="radio" id="Q1 A4" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A4">Pos. 4</label>
+          </div>
+          <div class="input-radio">
+            <input type="radio" id="Q1 A5" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A5">Pos. 5</label>
+          </div>
+          <div class="input-radio">
+            <input type="radio" id="Q1 A6" name="Q1" value="this text is being sent to the server when submitted">
+            <label for="Q1 A6">Pos. 6</label>
+          </div>
         </div>
-        
-        <hr>
-        
-        <div class="question-2">
-          <label for="question two">What will the question be?</label>
-          <br>
-          <label for="Q2 A1">Q2 Answer PLACEHOLDER</label>
-          <input type="radio" id="Q2 A1" name="Q2 placeholder" value="this text is being sent to the server when submitted">
-          <br>
-          <label for="Q2 A2">Q2 Answer PLACEHOLDER</label>
-          <input type="radio" id="Q2 A2" name="Q2 placeholder" value="this text is being sent to the server when submitted">
-        </div>
-        
       </fieldset>
       <input type="submit" value="Done">
     </form>
