@@ -72,15 +72,22 @@ function getRelativeLuminance(h, s, l) {
   const lighter = Math.max(lum1, lum2);
   const darker = Math.min(lum1, lum2);
   return (lighter + 0.05) / (darker + 0.05);
+  }}
+
 
 let bgColor = `hsl(${hue}, ${saturation}%, ${brightness}%)`;
 
 let cardL = brightness + (mode === "light" ? CONFIG.CARDOFF.light : CONFIG.CARDOFF.dark);
+
 let cardColor = `hsl(${hue}, ${saturation}%, ${cardL}%)`;
 
 let textL = findTextLightness(hue, saturation, cardL, hue, 10, contrast, mode);
+
 let textColor = `hsl(${hue}, 10%, ${textL}%)`;
 
 let accentH = (hue + 35) % 360;
 let accentL = mode === "light" ? 44 : 62;
 let accentColor = `hsl(${accentH}, 72%, ${accentL}%)`;
+
+var button = $('input-radio');
+button.on('click', question-answered);
