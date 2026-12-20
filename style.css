@@ -52,22 +52,21 @@ label {
   background-color: #1a1e24;
   border-radius: 15px;
   display: flex;
-  align-content: center;
-  padding-left: 25px;
+  justify-content: center;
   padding-top: 15px;
   padding-bottom: 15px;
   font-size: 50px;
 }
 
+
 .input-radio{
   display: inline-block;
   margin-right: 10px;
-  margin-top: 30px;
-  margin-bottom: 10px;
+  margin-top: 15px;
 }
 
 input[type=radio] {
-    display: flex;
+  display: flex;
   }
   input[type=radio] + label {
     padding: 15px;
@@ -75,7 +74,7 @@ input[type=radio] {
     border: 2px solid #1a1e24;
   }
 input[type=radio] + label:hover {
-    border: 2px solid red;
+  border: 2px solid #595959;
   }
   input[type=radio]:checked + label {
     background-color: #6c5ce7ff;
@@ -86,6 +85,9 @@ fieldset {
   border-radius: 20px;
   background-color: #1a1e24;
   margin-bottom: 10px;
+  max-width: 635px;
+  display: flex;
+  justify-content: center;
 }
 
 .question {
@@ -95,11 +97,21 @@ fieldset {
   padding: 20px;
   margin-top: 10px;
   margin-bottom: 10px;
-  margin-left: 20px;
-  margin-right: 20px;
   max-width: 560px;
   width: 90%;
 }
+
+.row-1 {
+  display: flex;
+  justify-content: space-around;
+}
+
+.row-2 {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+}
+
 
 
 // Question- bold
