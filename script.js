@@ -22,6 +22,8 @@ const state = {
   results: [],
 };
 
+let questionNumber = 1
+
 function calcPenalty(r, isCorrect) {
   return isCorrect ? r : r + CONFIG.PENALTY;
 }
@@ -31,7 +33,6 @@ function hslToRgb(h, s, l) {
   h = ((h % 360) + 360) % 360;
   s = Math.max(0, Math.min(100, s)) / 100;
   l = Math.max(0, Math.min(100, l)) / 100;
-
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = l - c / 2;
@@ -74,7 +75,6 @@ function getRelativeLuminance(h, s, l) {
   return (lighter + 0.05) / (darker + 0.05);
   }}
 
-
 let bgColor = `hsl(${hue}, ${saturation}%, ${brightness}%)`;
 
 let cardL = brightness + (mode === "light" ? CONFIG.CARDOFF.light : CONFIG.CARDOFF.dark);
@@ -89,5 +89,27 @@ let accentH = (hue + 35) % 360;
 let accentL = mode === "light" ? 44 : 62;
 let accentColor = `hsl(${accentH}, 72%, ${accentL}%)`;
 
-var button = $('input-radio');
-button.on('click', question-answered);
+var button = $('.input-radio');
+button.on('click', questionAnswered);
+
+function questionAnswered() {
+  updateqQuestionNumber();
+  updateColors();
+  startStopwatch();
+}
+
+function updateqQuestionNumber() {
+  questionNumber = questionNumber + 1;
+  newQuestion(questionNumber);
+}
+
+function updateColors() {
+  $('.question-typed').css('background-color', cardColor);
+  $('body').css('background-color', bgColor);
+  $('body').css('color', textColor);
+  $('input[type="radio"] + label').css('background-color', cardColor);
+  $('input[type="radio"] + label').css('border', '2px solid ' 
+  + cardColor)
+  $('input[type="radio"]:checked + label').css('background-color', accentColor)
+  $('fieldset').css('background-color', cardColor)
+}
