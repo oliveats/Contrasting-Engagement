@@ -1,20 +1,26 @@
 const CONFIG = {
-  HUES: {amber: 35, sage: 145, slate: 210, violet: 240},
-  MODE: {light: 78, dark: 12},
-  CARDOFF: {light: 4, dark: 6},
+  SHEET_URL: "https://script.google.com/a/macros/students.ausd.us/s/AKfycbwFth9LzulFjlNwCCh8wyzOXPr6KHPkJpAOvczhY0WJ1lmBLTH7hK-iqYx39oEnFzp0AA/exec",
+  HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
+  MODE: { light: 78, dark: 12 },
+  CARDOFF: { light: 4, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
+  BASE_CONTRAST: 11,
+  BASE_SATURATION: 50,       // used during hue testing
+  SATURATIONS: [25, 50, 75],
+  MODE_REPEATS: 5,           // trials each for light and dark
+  CONTRAST_TRIALS: 8,
+  SATURATION_REPEATS: 2,     // trials per saturation level
   CONTRASTMAX: 21,
   CONTRASTSTART: 9.5,
   CONTRASTMIN: 4.5,
 };
 
 const state = {
-  startTime: 0,
   scutoff: null,
   winningmode: null,
   winninghue: null,
-  winningcontrast: 9.5,
+  winningcontrast: CONFIG.CONTRASTSTART,
   winningsaturation: null,
   stepDown: 2.0,
   stepUp: 1.0,
@@ -22,12 +28,42 @@ const state = {
   results: [],
 };
 
-let questionNumber = 1
+/* ---------- helpers ---------- */
+
+function median(values) {
+  const v = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(v.length / 2);
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+}
+
+function shuffle(array) {
+  const a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function repeat(items, times) {
+  return shuffle(items.flatMap((item) => Array(times).fill(item)));
+}
 
 function calcPenalty(r, isCorrect) {
   return isCorrect ? r : r + CONFIG.PENALTY;
 }
 
+// Returns the key whose trials have the lowest median p
+function bestBy(trials, key) {
+  const groups = new Map();
+  trials.forEach((t) => {
+    if (!groups.has(t[key])) groups.set(t[key], []);
+    groups.get(t[key]).push(t.p);
+  });
+  return [...groups].sort((a, b) => median(a[1]) - median(b[1]))[0][0];
+}
+
+/* ---------- color ---------- */
 
 function hslToRgb(h, s, l) {
   h = ((h % 360) + 360) % 360;
@@ -36,28 +72,8 @@ function hslToRgb(h, s, l) {
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = l - c / 2;
-
-  let r = 0, g = 0, b = 0;
-
-  if (h < 60) {
-    r = c; g = x; b = 0;
-  } else if (h < 120) {
-    r = x; g = c; b = 0;
-  } else if (h < 180) {
-    r = 0; g = c; b = x;
-  } else if (h < 240) {
-    r = 0; g = x; b = c;
-  } else if (h < 300) {
-    r = x; g = 0; b = c;
-  } else {
-    r = c; g = 0; b = x;
-  }
-
-  return [
-    Math.round((r + m) * 255) || 0,
-    Math.round((g + m) * 255) || 0,
-    Math.round((b + m) * 255) || 0,
-  ];
+  const table = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]];
+  return table[Math.floor(h / 60)].map((v) => Math.round((v + m) * 255));
 }
 
 function getRelativeLuminance(h, s, l) {
@@ -66,50 +82,262 @@ function getRelativeLuminance(h, s, l) {
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
-  function getContrastRatio(hsl1, hsl2) {
-  const lum1 = getRelativeLuminance(...hsl1);
-  const lum2 = getRelativeLuminance(...hsl2);
-  const lighter = Math.max(lum1, lum2);
-  const darker = Math.min(lum1, lum2);
-  return (lighter + 0.05) / (darker + 0.05);
-  }}
-
-let bgColor = `hsl(${hue}, ${saturation}%, ${brightness}%)`;
-
-let cardL = brightness + (mode === "light" ? CONFIG.CARDOFF.light : CONFIG.CARDOFF.dark);
-
-let cardColor = `hsl(${hue}, ${saturation}%, ${cardL}%)`;
-
-let textL = findTextLightness(hue, saturation, cardL, hue, 10, contrast, mode);
-
-let textColor = `hsl(${hue}, 10%, ${textL}%)`;
-
-let accentH = (hue + 35) % 360;
-let accentL = mode === "light" ? 44 : 62;
-let accentColor = `hsl(${accentH}, 72%, ${accentL}%)`;
-
-var button = $('.input-radio');
-button.on('click', questionAnswered);
-
-function questionAnswered() {
-  updateqQuestionNumber();
-  updateColors();
-  startStopwatch();
 }
 
-function updateqQuestionNumber() {
-  questionNumber = questionNumber + 1;
-  newQuestion(questionNumber);
+function getContrastRatio(hsl1, hsl2) {
+  const a = getRelativeLuminance(...hsl1);
+  const b = getRelativeLuminance(...hsl2);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function updateColors() {
-  $('.question-typed').css('background-color', cardColor);
-  $('body').css('background-color', bgColor);
-  $('body').css('color', textColor);
-  $('input[type="radio"] + label').css('background-color', cardColor);
-  $('input[type="radio"] + label').css('border', '2px solid ' 
-  + cardColor)
-  $('input[type="radio"]:checked + label').css('background-color', accentColor)
-  $('fieldset').css('background-color', cardColor)
+// Binary search for the text lightness closest to the target ratio.
+// If the target is impossible, returns pure black (light) or white (dark).
+function findTextLightness(hue, sat, cardL, target, mode) {
+  const textS = sat === 0 ? 0 : 10;
+  let near = cardL;
+  let far = mode === "light" ? 0 : 100;
+  for (let i = 0; i < 20; i++) {
+    const mid = (near + far) / 2;
+    if (getContrastRatio([hue, sat, cardL], [hue, textS, mid]) >= target) far = mid;
+    else near = mid;
+  }
+  return far;
 }
+
+function buildPalette({ mode, hue, saturation, contrast }) {
+  const bgL = CONFIG.MODE[mode];
+  const cardL = bgL + CONFIG.CARDOFF[mode];
+  const textL = findTextLightness(hue, saturation, cardL, contrast, mode);
+  return {
+    bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
+    card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
+    text: `hsl(${hue}, ${saturation === 0 ? 0 : 10}%, ${textL}%)`,
+    panel: `hsl(${hue}, ${saturation}%, ${cardL + 5}%)`,
+    border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${mode === "light" ? 58 : 35}%)`,
+    accent: `hsl(${(hue + 35) % 360}, 72%, ${mode === "light" ? 44 : 62}%)`,
+    actualContrast: getContrastRatio([hue, saturation, cardL], [hue, saturation === 0 ? 0 : 10, textL]),
+  };
+}
+
+function colorName(hue) {
+  const names = [[25, "Red-orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
+    [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate blue"],
+    [250, "Indigo"], [360, "Violet"]];
+  return names.find(([limit]) => hue < limit)[1];
+}
+
+// "hsl(210, 50%, 12%)" -> "#0f1f2e"
+function toHex(hsl) {
+  const [h, s, l] = hsl.match(/[\d.]+/g).map(Number);
+  return "#" + hslToRgb(h, s, l).map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------- contrast staircase ---------- */
+
+function updateStaircase(isCorrect, r) {
+  if (isCorrect && r <= state.scutoff) {
+    state.streak++;
+    if (state.streak === 2) {
+      state.winningcontrast -= state.stepDown;
+      state.streak = 0;
+    }
+  } else {
+    state.streak = 0;
+    state.winningcontrast += state.stepUp;
+    state.stepUp *= 0.75;
+    state.stepDown *= 0.75;
+  }
+  state.winningcontrast = Math.min(CONFIG.CONTRASTMAX,
+    Math.max(CONFIG.CONTRASTMIN, state.winningcontrast));
+}
+
+/* ---------- the test, in order ---------- */
+
+// Each "yield" is one question: it hands out the colors and receives the result.
+function* calibration() {
+  const base = () => ({
+    mode: state.winningmode,
+    hue: state.winninghue,
+    saturation: CONFIG.BASE_SATURATION,
+    contrast: CONFIG.BASE_CONTRAST,
+  });
+
+  function* block(phase, settingsList) {
+    const trials = [];
+    for (const settings of settingsList) {
+      trials.push(yield { phase, ...settings });
+    }
+    return trials;
+  }
+
+  // Warm-up (Q1-3), unscored, neutral background
+  yield* block("warmup", Array(3).fill(
+    { mode: "light", hue: 220, saturation: 14, contrast: 11 }));
+
+  // Light/Dark (Q4-13): same number of trials each, in random order
+  const modeTrials = yield* block("mode",
+    repeat(["light", "dark"], CONFIG.MODE_REPEATS).map((mode) =>
+      ({ mode, hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST })));
+  state.winningmode = bestBy(modeTrials, "mode");
+  state.scutoff = CONFIG.SPEEDX * median(modeTrials.map((t) => t.r));
+
+  // Quadrant (Q14-25)
+  const quadrant = yield* block("quadrant",
+    repeat(Object.values(CONFIG.HUES), 3).map((hue) => ({ ...base(), hue })));
+  state.winninghue = bestBy(quadrant, "hue");
+
+  // Tuning I (Q26-31) and II (Q32-37): winner's earlier trials stay in the comparison
+  let previous = quadrant.filter((t) => t.hue === state.winninghue);
+  for (const [phase, offset] of [["tuning1", 15], ["tuning2", 7.5]]) {
+    const center = state.winninghue;
+    const hues = [-offset, offset].map((d) => (center + d + 360) % 360);
+    const trials = yield* block(phase,
+      repeat(hues, 3).map((hue) => ({ ...base(), hue })));
+    const pool = [...previous, ...trials];
+    state.winninghue = bestBy(pool, "hue");
+    previous = pool.filter((t) => t.hue === state.winninghue);
+  }
+
+  // Contrast (Q38-45): adaptive, so settings are read fresh every trial
+  for (let i = 0; i < CONFIG.CONTRAST_TRIALS; i++) {
+    const t = yield { phase: "contrast", ...base(), contrast: state.winningcontrast };
+    updateStaircase(t.correct, t.r);
+  }
+
+  // Saturation (Q46-51)
+  const satTrials = yield* block("saturation",
+    repeat(CONFIG.SATURATIONS, CONFIG.SATURATION_REPEATS).map((saturation) =>
+      ({ ...base(), saturation, contrast: state.winningcontrast })));
+  state.winningsaturation = bestBy(satTrials, "saturation");
+}
+
+/* ---------- saving ---------- */
+
+// DATE-random number, e.g. 20261222-483920
+function makeId() {
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  return `${date}-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+function saveResults(summary) {
+  const data = { id: makeId(), trials: state.results, summary };
+  $(".question").append(`<p id="status">Saving...</p><p>Your ID: ${data.id}</p>`);
+
+  // "no-cors" sends the data, but the page cannot read Google's reply
+  fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+    .then(() => $("#status").text("Results sent. Thank you!"))
+    .catch(() => {
+      $("#status").text("Results could not be sent. Check the internet, then tap Retry.");
+      $('<button type="button">Retry</button>').insertAfter("#status").on("click", function () {
+        $(this).remove();
+        $("#status").text("Saving...");
+        fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+          .then(() => $("#status").text("Results sent. Thank you!"))
+          .catch(() => {
+            $("#status").text("Still not sent. Please tell the researcher before closing this page.");
+          });
+      });
+    });
+}
+
+/* ---------- page ---------- */
+
+$(function () {
+  const test = calibration();
+  let current = test.next().value;
+  let questionNumber = 1;
+  let correctPosition;
+  let startTime = null; // null = not accepting answers
+
+  function applyColors(palette) {
+    const root = document.documentElement.style;
+    ["bg", "card", "panel", "border", "text", "accent"].forEach((k) => root.setProperty(`--${k}`, palette[k]));
+  }
+
+  function showQuestion() {
+    startTime = null;
+    current.actualContrast = buildPalette(current).actualContrast;
+    applyColors(buildPalette(current));
+
+    correctPosition = Math.floor(Math.random() * 6);
+    const chars = Array(6).fill("0");
+    chars[correctPosition] = "O";
+    $(".question-typed").text(chars.join(""));
+    $('input[name="answer"]').prop("checked", false);
+
+    // Start timing only once the new screen has actually been drawn
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      startTime = performance.now();
+    }));
+  }
+
+  // "change" fires once per answer ("click" on the wrapper fired twice)
+  $('input[name="answer"]').on("change", function () {
+    if (startTime === null) {
+      this.checked = false;
+      return;
+    }
+    const r = performance.now() - startTime;
+    startTime = null;
+
+    const correct = Number(this.value) === correctPosition;
+    const result = {
+      question: questionNumber,
+      ...current,
+      correct,
+      r,
+      p: calcPenalty(r, correct),
+    };
+    state.results.push(result);
+
+    const next = test.next(result);
+    if (next.done) return finish();
+    current = next.value;
+    questionNumber++;
+
+    setTimeout(showQuestion, 300); // brief pause between questions
+  });
+
+  function finish() {
+    const palette = buildPalette({
+      mode: state.winningmode,
+      hue: state.winninghue,
+      saturation: state.winningsaturation ?? CONFIG.BASE_SATURATION,
+      contrast: state.winningcontrast,
+    });
+    applyColors(palette);
+    const saturation = state.winningsaturation ?? CONFIG.BASE_SATURATION;
+    $("form").html(`
+      <fieldset>
+        <div class="question">
+          <div class="question-typed">Your color</div>
+          <p>This is your preferred color palette.</p>
+          <p>Theme: ${state.winningmode}<br>
+             Color: ${colorName(state.winninghue)}<br>
+             Card color: ${toHex(palette.card)}<br>
+             Saturation: ${saturation}%<br>
+             Contrast ratio: ${palette.actualContrast.toFixed(1)}:1</p>
+          <p><small>Note: this is a short test, so the result may not be fully accurate.</small></p>
+        </div>
+      </fieldset>`);
+    saveResults({
+      mode: state.winningmode,
+      hue: state.winninghue,
+      color: colorName(state.winninghue),
+      cardHex: toHex(palette.card),
+      saturation,
+      actualContrast: palette.actualContrast,
+    });
+    console.table(state.results);
+    console.log(state);
+  }
+
+  // Neutral colors for the start screen (same as the warm-up)
+  applyColors(buildPalette(current));
+
+  $("#start").on("click", function () {
+    $("#intro").remove();
+    $("form").prop("hidden", false);
+    showQuestion();
+  });
+});
