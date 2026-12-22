@@ -1,14 +1,11 @@
-<!-- IMPORTANT!!!
-- the <value> attribute is what will be sent to the server when that option is chosen
-- every id on a webpage must be unique so each <label> points to the right button
-- if each radio button has a unique name, users will be able to select all of them at once instead of just one
--->
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="utf-8">
+    <title>Contrasting Engagement</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, height=device-height" >
-    <script src="script.js"></script>
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="script.js"></script>
     <link href="./style.css" rel="stylesheet" type="text/css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,38 +13,42 @@
   </head>
   <body>
     <h1><em>HELLO MY NAME IS OLIVER :)</em></h1>
-    <form action="PLACEHOLDER" method="POST">
+    <div id="intro">
+      <p>Find the letter O among the zeros, then tap its position. Answer as quickly and accurately as you can.</p>
+      <button type="button" id="start">Start</button>
+    </div>
+    <form onsubmit="return false" hidden>
       <fieldset>
         <div class="question">
-          <label class="question-typed" for="question one">0000O0</label>
+          <div class="question-typed"></div>
           <br>
           <div class="row-1">
             <div class="input-radio">
-              <input type="radio" id="Q1 A1" name="Q1" value="Q1 Incorrect">
-              <label for="Q1 A1">Pos. 1</label>
+              <input type="radio" id="a1" name="answer" value="0">
+              <label for="a1">Pos. 1</label>
             </div>
             <div class="input-radio">
-              <input type="radio" id="Q1 A2" name="Q1" value="Q1 Incorrect">
-              <label for="Q1 A2">Pos. 2</label>
+              <input type="radio" id="a2" name="answer" value="1">
+              <label for="a2">Pos. 2</label>
             </div>
             <div class="input-radio">
-              <input type="radio" id="Q1 A3" name="Q1" value="Q1 Incorrect">
-              <label for="Q1 A3">Pos. 3</label>
+              <input type="radio" id="a3" name="answer" value="2">
+              <label for="a3">Pos. 3</label>
             </div>
           </div>
           <br>
           <div class="row-2">
             <div class="input-radio">
-              <input type="radio" id="Q1 A4" name="Q1" value="Q1 Incorrect">
-              <label for="Q1 A4">Pos. 4</label>
+              <input type="radio" id="a4" name="answer" value="3">
+              <label for="a4">Pos. 4</label>
             </div>
             <div class="input-radio">
-              <input type="radio" id="Q1 A5" name="Q1" value="Q1 Correct">
-              <label for="Q1 A5">Pos. 5</label>
+              <input type="radio" id="a5" name="answer" value="4">
+              <label for="a5">Pos. 5</label>
             </div>
             <div class="input-radio">
-              <input type="radio" id="Q1 A6" name="Q1" value="Q1 Incorrect">
-              <label for="Q1 A6">Pos. 6</label>
+              <input type="radio" id="a6" name="answer" value="5">
+              <label for="a6">Pos. 6</label>
             </div>
           </div>
         </div>
