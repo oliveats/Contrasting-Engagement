@@ -1,5 +1,5 @@
 const CONFIG = {
-  SHEET_URL: "https://script.google.com/a/macros/students.ausd.us/s/AKfycbwFth9LzulFjlNwCCh8wyzOXPr6KHPkJpAOvczhY0WJ1lmBLTH7hK-iqYx39oEnFzp0AA/exec",
+  SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
   MODE: { light: 78, dark: 12 },
   CARDOFF: { light: 4, dark: 6 },
