@@ -1,6 +1,6 @@
 body {
-    background-color: hsl(0, 0%, 12%);
-    color: hsl(0, 0%, 100%);
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 h1 {
@@ -34,8 +34,8 @@ label {
   font-weight: 700;
   font-style: normal;
   font-variation-settings: "wdth" 100;
-  border: 2px solid #595959;
-  background-color: #1a1e24;
+  border: 2px solid var(--border);
+  background-color: var(--card);
   border-radius: 15px;
   display: flex;
   justify-content: center;
@@ -56,20 +56,22 @@ input[type="radio"] {
   }
   input[type="radio"] + label {
     padding: 15px;
-    background-color: #1a1e24;
-    border: 2px solid #1a1e24;
+    background-color: var(--card);
+    border: 2px solid var(--card);
   }
-input[type="radio"] + label:hover {
-  border: 2px solid #595959;
+@media (hover: hover) {
+  input[type="radio"] + label:hover {
+    border: 2px solid var(--border);
   }
+}
   input[type="radio"]:checked + label {
-    background-color: #6c5ce7ff;
+    background-color: var(--accent);
   }
 
 fieldset {
-  border: 2px solid #595959;
+  border: 2px solid var(--border);
   border-radius: 20px;
-  background-color: #1a1e24;
+  background-color: var(--card);
   margin-bottom: 10px;
   max-width: 635px;
   display: flex;
@@ -77,9 +79,9 @@ fieldset {
 }
 
 .question {
-  border: 2px solid #595959;
+  border: 2px solid var(--border);
   border-radius: 15px;
-  background-color: #262c36ff;
+  background-color: var(--panel);
   padding: 20px;
   margin-top: 10px;
   margin-bottom: 10px;
@@ -100,6 +102,33 @@ fieldset {
 
 
 
-// Question- bold
-// options- normal
-// body-text/desc - light
+
+/* Hide the radio circles so only the boxes show (still keyboard usable) */
+.input-radio input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+.input-radio label {
+  display: inline-block;
+  cursor: pointer;
+}
+input[type="radio"]:focus-visible + label {
+  border-color: var(--text);
+}
+
+#intro {
+  font-family: "Sour Gummy", sans-serif;
+  text-align: center;
+  max-width: 560px;
+  margin: 40px auto;
+}
+
+#start {
+  font: 700 28px "Sour Gummy", sans-serif;
+  padding: 15px 50px;
+  border: 2px solid var(--border);
+  border-radius: 15px;
+  background-color: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
