@@ -1,5 +1,5 @@
 const CONFIG = {
-  SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
+  SHEET_URL: "PASTE_YOUR_WEB_APP_URL_HERE",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
   MODE: { light: 78, dark: 12 },
   CARDOFF: { light: 4, dark: 6 },
@@ -220,20 +220,12 @@ function makeId() {
 }
 
 function saveResults(summary) {
-  // Two extra rows in Trials: average p for black and white and for the preferred color
   const average = (trials) => trials.reduce((sum, t) => sum + t.p, 0) / trials.length;
-  const blackWhite = state.results.filter((t) => t.phase === "mode");
-  const preferred = state.results.filter(
-    (t) => t.phase !== "warmup" && t.phase !== "mode" && t.hue === summary.hue);
-  const data = {
-    id: makeId(),
-    trials: [
-      ...state.results,
-      { phase: "AVG black and white", p: average(blackWhite) },
-      { phase: "AVG preferred color", p: average(preferred) },
-    ],
-    summary,
-  };
+  summary.avgBlackWhite = Math.round(average(
+    state.results.filter((t) => t.phase === "mode")));
+  summary.avgPreferred = Math.round(average(state.results.filter(
+    (t) => t.phase !== "warmup" && t.phase !== "mode" && t.hue === summary.hue)));
+  const data = { id: makeId(), trials: state.results, summary };
   $(".question").append(`<p id="status">Saving...</p><p>Your ID: ${data.id}</p>`);
 
   // "no-cors" sends the data, but the page cannot read Google's reply
