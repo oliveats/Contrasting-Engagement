@@ -242,7 +242,7 @@ function saveResults(summary) {
     summary[`val_${condition}`] = Math.round(median(times));
   });
   const data = { id: makeId(), trials: state.results, summary };
-  $(".question").append(`<p id="status">Saving...</p><p>Your ID: ${data.id}</p>`);
+  $(".question").append(`<p id="status">Saving...</p>`);
 
   // "no-cors" sends the data, but the page cannot read Google's reply
   fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
@@ -339,15 +339,44 @@ $(function () {
              Saturation: ${saturation}%<br>
              Contrast ratio: ${palette.actualContrast.toFixed(1)}:1</p>
           <p><small>Note: this is a short test, so the result may not be fully accurate.</small></p>
+          <div id="feedback">
+            <label class="field" for="satisfaction">Overall, how satisfied are you?
+              <select id="satisfaction">
+                <option value="">Choose one</option>
+                <option value="5">5 - Very satisfied</option>
+                <option value="4">4 - Satisfied</option>
+                <option value="3">3 - Neutral</option>
+                <option value="2">2 - Unsatisfied</option>
+                <option value="1">1 - Very unsatisfied</option>
+              </select>
+            </label>
+            <label class="field" for="comments">Comments (optional, please don't include your name)
+              <textarea id="comments" rows="4" maxlength="500"></textarea>
+            </label>
+            <button type="button" id="send">Send results</button>
+          </div>
         </div>
       </fieldset>`);
-    saveResults({
+    const summary = {
       mode: state.winningmode,
       hue: state.winninghue,
       color: colorName(state.winninghue),
       cardHex: toHex(palette.card),
       saturation,
       actualContrast: palette.actualContrast,
+      ageRange: state.ageRange,
+    };
+    // Results are saved only after the feedback is filled in
+    $("#send").on("click", function () {
+      summary.satisfaction = Number($("#satisfaction").val());
+      if (!summary.satisfaction) {
+        $("#send-error").remove();
+        $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
+        return;
+      }
+      summary.comments = $("#comments").val().trim();
+      $("#feedback").remove();
+      saveResults(summary);
     });
     console.table(state.results);
     console.log(state);
@@ -357,6 +386,11 @@ $(function () {
   applyColors(buildPalette(current));
 
   $("#start").on("click", function () {
+    state.ageRange = $("#age-range").val();
+    if (!state.ageRange) {
+      $("#intro-error").text("Choose your age range to start.");
+      return;
+    }
     $("#intro").remove();
     $("form").prop("hidden", false);
     showQuestion();
