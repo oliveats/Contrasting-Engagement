@@ -132,3 +132,15 @@ input[type="radio"]:focus-visible + label {
   color: var(--text);
   cursor: pointer;
 }
+
+/* Start screen */
+#intro {
+  padding: 24px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--card);
+}
+
+#start {
+  background-color: var(--panel);
+}
