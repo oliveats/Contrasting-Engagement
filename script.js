@@ -242,18 +242,25 @@ function saveResults(summary) {
     summary[`val_${condition}`] = Math.round(median(times));
   });
   const data = { id: makeId(), trials: state.results, summary };
-  $(".question").append(`<p id="status">Saving...</p>`);
+  $(".question").append(`<p id="status">Saving...</p>
+    <p id="keep-open"><small>Please don't close this page while your results are saving.</small></p>`);
 
   // "no-cors" sends the data, but the page cannot read Google's reply
   fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
-    .then(() => $("#status").text("Results sent. Thank you!"))
+    .then(() => {
+      $("#keep-open").remove();
+      $("#status").text("Results sent. Thank you!");
+    })
     .catch(() => {
       $("#status").text("Results could not be sent. Check the internet, then tap Retry.");
       $('<button type="button">Retry</button>').insertAfter("#status").on("click", function () {
         $(this).remove();
         $("#status").text("Saving...");
         fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
-          .then(() => $("#status").text("Results sent. Thank you!"))
+          .then(() => {
+            $("#keep-open").remove();
+            $("#status").text("Results sent. Thank you!");
+          })
           .catch(() => {
             $("#status").text("Still not sent. Please tell the researcher before closing this page.");
           });
@@ -305,6 +312,8 @@ $(function () {
     const result = {
       question: questionNumber,
       ...current,
+      correctPosition: correctPosition + 1,
+      selectedPosition: Number(this.value) + 1,
       correct,
       r,
       p: calcPenalty(r, correct),
