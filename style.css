@@ -3,7 +3,7 @@ body {
     color: var(--text);
 }
 
-.makers {
+.authors {
   font-family: "Sour Gummy", sans-serif;
   font-optical-sizing: auto;
   font-weight: 200;
