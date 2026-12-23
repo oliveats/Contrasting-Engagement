@@ -195,3 +195,14 @@ input[type="radio"]:focus-visible + label {
   margin: 0 auto 20px;
   line-height: 1.7;
 }
+
+.instructions-title {
+  max-width: 420px;
+  margin: 0 auto 6px;
+  text-align: left;
+  font-size: 20px;
+}
+
+.instructions {
+  margin-top: 0;
+}
