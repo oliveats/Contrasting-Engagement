@@ -209,6 +209,17 @@ function* calibration() {
     repeat(CONFIG.SATURATIONS, CONFIG.SATURATION_REPEATS).map((saturation) =>
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
+
+  // Validation (Q52-60): light, dark and the final palette, 3 each, mixed order
+  const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
+  const conditions = {
+    light: { mode: "light", ...gray },
+    dark: { mode: "dark", ...gray },
+    palette: { ...base(), saturation: state.winningsaturation,
+      contrast: state.winningcontrast },
+  };
+  yield* block("validation", repeat(Object.keys(conditions), 3)
+    .map((condition) => ({ condition, ...conditions[condition] })));
 }
 
 /* ---------- saving ---------- */
@@ -224,7 +235,11 @@ function saveResults(summary) {
   summary.avgBlackWhite = Math.round(average(
     state.results.filter((t) => t.phase === "mode")));
   summary.avgPreferred = Math.round(average(state.results.filter(
-    (t) => t.phase !== "warmup" && t.phase !== "mode" && t.hue === summary.hue)));
+    (t) => !["warmup", "mode", "validation"].includes(t.phase) && t.hue === summary.hue)));
+  ["light", "dark", "palette"].forEach((condition) => {
+    const times = state.results.filter((t) => t.condition === condition).map((t) => t.p);
+    summary[`val_${condition}`] = Math.round(median(times));
+  });
   const data = { id: makeId(), trials: state.results, summary };
   $(".question").append(`<p id="status">Saving...</p><p>Your ID: ${data.id}</p>`);
 
