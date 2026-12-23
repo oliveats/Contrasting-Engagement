@@ -188,3 +188,10 @@ input[type="radio"]:focus-visible + label {
   border-radius: 15px;
   cursor: pointer;
 }
+
+.instructions {
+  text-align: left;
+  max-width: 420px;
+  margin: 0 auto 20px;
+  line-height: 1.7;
+}
