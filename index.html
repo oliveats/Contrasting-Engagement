@@ -18,6 +18,20 @@
     </div>
     <div id="intro">
       <p>Find the letter "O" among the zeros, then tap its position. Answer as quickly and accurately as you can.</p>
+      <label class="field" for="age-range">Age range
+        <select id="age-range">
+          <option value="">Choose one</option>
+          <option>0-9</option>
+          <option>10-19</option>
+          <option>20-29</option>
+          <option>30-39</option>
+          <option>40-49</option>
+          <option>50-59</option>
+          <option>60-69</option>
+          <option>70+</option>
+        </select>
+      </label>
+      <p id="intro-error" role="alert"></p>
       <button type="button" id="start">Start</button>
     </div>
     <form onsubmit="return false" hidden>
