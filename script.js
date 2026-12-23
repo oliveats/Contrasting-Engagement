@@ -9,6 +9,7 @@ const CONFIG = {
   BASE_SATURATION: 50,       // used during hue testing
   SATURATIONS: [25, 50, 75],
   MODE_REPEATS: 5,           // trials each for light and dark
+  HUE_REPEATS: 5,            // trials per color in the first hue round
   CONTRAST_TRIALS: 8,
   SATURATION_REPEATS: 2,     // trials per saturation level
   CONTRASTMAX: 21,
@@ -181,12 +182,12 @@ function* calibration() {
   state.winningmode = bestBy(modeTrials, "mode");
   state.scutoff = CONFIG.SPEEDX * median(modeTrials.map((t) => t.r));
 
-  // Quadrant (Q14-25)
+  // Quadrant (Q14-33)
   const quadrant = yield* block("quadrant",
-    repeat(Object.values(CONFIG.HUES), 3).map((hue) => ({ ...base(), hue })));
+    repeat(Object.values(CONFIG.HUES), CONFIG.HUE_REPEATS).map((hue) => ({ ...base(), hue })));
   state.winninghue = bestBy(quadrant, "hue");
 
-  // Tuning I (Q26-31) and II (Q32-37): winner's earlier trials stay in the comparison
+  // Tuning I (Q34-39) and II (Q40-45): winner's earlier trials stay in the comparison
   let previous = quadrant.filter((t) => t.hue === state.winninghue);
   for (const [phase, offset] of [["tuning1", 15], ["tuning2", 7.5]]) {
     const center = state.winninghue;
@@ -198,19 +199,19 @@ function* calibration() {
     previous = pool.filter((t) => t.hue === state.winninghue);
   }
 
-  // Contrast (Q38-45): adaptive, so settings are read fresh every trial
+  // Contrast (Q46-53): adaptive, so settings are read fresh every trial
   for (let i = 0; i < CONFIG.CONTRAST_TRIALS; i++) {
     const t = yield { phase: "contrast", ...base(), contrast: state.winningcontrast };
     updateStaircase(t.correct, t.r);
   }
 
-  // Saturation (Q46-51)
+  // Saturation (Q54-59)
   const satTrials = yield* block("saturation",
     repeat(CONFIG.SATURATIONS, CONFIG.SATURATION_REPEATS).map((saturation) =>
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
 
-  // Validation (Q52-60): light, dark and the final palette, 3 each, mixed order
+  // Validation (Q60-68): light, dark and the final palette, 3 each, mixed order
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
   const conditions = {
     light: { mode: "light", ...gray },
