@@ -46,7 +46,7 @@ function shuffle(array) {
   return a;
 }
 
-const colorPositionState = new Map();
+const colorPosition = new Map();
 
 function nextPosition ({ phase, mode, hue, saturation, contrast }) {
   const colorKey = phase === "contrast"
@@ -314,7 +314,7 @@ $(function () {
     current.actualContrast = buildPalette(current).actualContrast;
     applyColors(buildPalette(current));
 
-    correctPosition = nextPositionForColor(current);
+    correctPosition = nextPosition(current);
     const chars = Array(6).fill("0");
     chars[correctPosition] = "O";
     $(".question-typed").text(chars.join(""));
