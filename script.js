@@ -8,10 +8,10 @@ const CONFIG = {
   BASE_CONTRAST: 11,
   BASE_SATURATION: 50,       // used during hue testing
   SATURATIONS: [25, 50, 75],
-  MODE_REPEATS: 5,           // trials each for light and dark
-  HUE_REPEATS: 5,            // trials per color in the first hue round
-  CONTRAST_TRIALS: 8,
-  SATURATION_REPEATS: 2,     // trials per saturation level
+  MODE_REPEATS: 3,           // trials each for light and dark
+  HUE_REPEATS: 3,            // trials per color in the first hue round
+  CONTRAST_TRIALS: 9,
+  SATURATION_REPEATS: 3,     // trials per saturation level
   CONTRASTMAX: 21,
   CONTRASTSTART: 9.5,
   CONTRASTMIN: 4.5,
@@ -45,6 +45,33 @@ function shuffle(array) {
   }
   return a;
 }
+
+const colorPositionState = new Map();
+
+function nextPosition ({ phase, mode, hue, saturation, contrast }) {
+  const colorKey = phase === "contrast"
+    ? `${mode}|${hue}|${saturation}|contrast`
+    : `${mode}|${hue}|${saturation}|${contrast}`;
+  let entry = colorPosition.get(colorKey);
+
+  if (!entry) {
+    entry = { queue: [], nextMajorityRow: shuffle([0, 3])[0] };
+    colorPosition.set(colorKey, entry);
+  }
+
+  if (entry.queue.length === 0) {
+    const cols = shuffle([0, 1, 2]);
+    const majority = entry.nextMajorityRow;
+    const minority = majority === 0 ? 3 : 0;
+    const rowOffsets = shuffle([majority, majority, minority]);
+
+    entry.queue = cols.map((col, idx) => col + rowOffsets[idx]);
+    entry.nextMajorityRow = minority;
+  }
+
+  return entry.queue.shift();
+}
+
 
 function repeat(items, times) {
   return shuffle(items.flatMap((item) => Array(times).fill(item)));
@@ -287,7 +314,7 @@ $(function () {
     current.actualContrast = buildPalette(current).actualContrast;
     applyColors(buildPalette(current));
 
-    correctPosition = Math.floor(Math.random() * 6);
+    correctPosition = nextPositionForColor(current);
     const chars = Array(6).fill("0");
     chars[correctPosition] = "O";
     $(".question-typed").text(chars.join(""));
