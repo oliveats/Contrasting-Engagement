@@ -153,8 +153,8 @@ function buildPalette({ mode, hue, saturation, contrast }) {
 }
 
 function colorName(hue) {
-  const names = [[25, "Red-orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
-    [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate blue"],
+  const names = [[25, "Red-Orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
+    [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate Blue"],
     [250, "Indigo"], [360, "Violet"]];
   return names.find(([limit]) => hue < limit)[1];
 }
@@ -369,12 +369,13 @@ $(function () {
     });
     applyColors(palette);
     const saturation = state.winningsaturation ?? CONFIG.BASE_SATURATION;
+    const themeLabel = state.winningmode[0].toUpperCase() + state.winningmode.slice(1);
     $("form").html(`
       <fieldset>
         <div class="question">
           <div class="question-typed">Your Color</div>
           <p>This is your generated color palette.</p>
-          <p>Theme: ${state.winningmode}<br>
+          <p>Theme: ${themeLabel}<br>
              Color: ${colorName(state.winninghue)}<br>
              Card Color: ${toHex(palette.card)}<br>
              Saturation: ${saturation}%<br>
