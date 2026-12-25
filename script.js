@@ -281,7 +281,7 @@ function saveResults(summary) {
   fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
     .then(() => {
       $("#keep-open").remove();
-      $("#status").text("Results sent. Thank you!");
+      $("#status").text("Results sent. Thank you!\nHelp us reach as many people as possible by sharing our link: tinyurl.com/colorpalette27");
     })
     .catch(() => {
       $("#status").text("Results could not be sent. Check the internet, then tap Retry.");
