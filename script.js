@@ -322,7 +322,7 @@ $(function () {
     correctPosition = nextPosition(current);
     const chars = Array(6).fill("0");
     chars[correctPosition] = "O";
-    $(".question-typed").text(chars.join(""));
+    $(".question-typed").html(chars.map((c) => `<span>${c}</span>`).join(""));
     $('input[name="answer"]').prop("checked", false);
 
     // Start timing only once the new screen has actually been drawn
@@ -373,7 +373,7 @@ $(function () {
       <fieldset>
         <div class="question">
           <div class="question-typed">Your color</div>
-          <p>This is your preferred color palette.</p>
+          <p>This is your generated color palette.</p>
           <p>Theme: ${state.winningmode}<br>
              Color: ${colorName(state.winninghue)}<br>
              Card color: ${toHex(palette.card)}<br>
