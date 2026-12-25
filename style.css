@@ -1,6 +1,7 @@
 body {
-    background-color: var(--bg);
-    color: var(--text);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Sour Gummy", sans-serif;
 }
 
 .authors {
