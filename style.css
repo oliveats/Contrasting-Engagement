@@ -52,6 +52,11 @@ label {
   font-size: 50px;
 }
 
+.question-typed span {
+  display: inline-block;
+  width: 1.1ch;
+  text-align: center;
+}
 
 .input-radio{
   display: inline-block;
