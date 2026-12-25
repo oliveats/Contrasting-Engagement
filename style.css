@@ -37,7 +37,7 @@ label {
 
 
 .question-typed {
-  font-family: "Sour Gummy", sans-serif;
+  font-family: "Roboto Mono", monospace;
   font-optical-sizing: auto;
   font-weight: 700;
   font-style: normal;
@@ -50,12 +50,6 @@ label {
   padding-top: 15px;
   padding-bottom: 15px;
   font-size: 50px;
-}
-
-.question-typed span {
-  display: inline-block;
-  width: 1.3ch;
-  text-align: center;
 }
 
 .input-radio{
