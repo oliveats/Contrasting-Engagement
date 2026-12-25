@@ -388,8 +388,8 @@ $(function () {
                 <option value="5">5 - Very Satisfied</option>
                 <option value="4">4 - Satisfied</option>
                 <option value="3">3 - Neutral</option>
-                <option value="2">2 - Unsatisfied</option>
-                <option value="1">1 - Very Unsatisfied</option>
+                <option value="2">2 - Dissatisfied</option>
+                <option value="1">1 - Very Dissatisfied</option>
               </select>
             </label>
             <label class="field" for="comments">Comments (optional, please don't include any personal information):
