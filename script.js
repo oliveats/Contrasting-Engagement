@@ -372,29 +372,29 @@ $(function () {
     $("form").html(`
       <fieldset>
         <div class="question">
-          <div class="question-typed">Your color</div>
+          <div class="question-typed">Your Color</div>
           <p>This is your generated color palette.</p>
           <p>Theme: ${state.winningmode}<br>
              Color: ${colorName(state.winninghue)}<br>
-             Card color: ${toHex(palette.card)}<br>
+             Card Color: ${toHex(palette.card)}<br>
              Saturation: ${saturation}%<br>
-             Contrast ratio: ${palette.actualContrast.toFixed(1)}:1</p>
-          <p><small>Note: this is a short test, so the result may not be fully accurate.</small></p>
+             Contrast Ratio: ${palette.actualContrast.toFixed(1)}:1</p>
+          <p><small>Note: This is a short test, so the result may not be fully accurate.</small></p>
           <div id="feedback">
             <label class="field" for="satisfaction">Overall, how satisfied are you with the testing process?
               <select id="satisfaction">
-                <option value="">Choose one</option>
-                <option value="5">5 - Very satisfied</option>
+                <option value="">Choose One</option>
+                <option value="5">5 - Very Satisfied</option>
                 <option value="4">4 - Satisfied</option>
                 <option value="3">3 - Neutral</option>
                 <option value="2">2 - Unsatisfied</option>
-                <option value="1">1 - Very unsatisfied</option>
+                <option value="1">1 - Very Unsatisfied</option>
               </select>
             </label>
             <label class="field" for="comments">Comments (optional, please don't include any personal information):
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
-            <button type="button" id="send">Send results</button>
+            <button type="button" id="send">Send Results</button>
           </div>
         </div>
       </fieldset>`);
