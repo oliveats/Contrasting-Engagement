@@ -381,7 +381,7 @@ $(function () {
              Contrast ratio: ${palette.actualContrast.toFixed(1)}:1</p>
           <p><small>Note: this is a short test, so the result may not be fully accurate.</small></p>
           <div id="feedback">
-            <label class="field" for="satisfaction">Overall, how satisfied are you?
+            <label class="field" for="satisfaction">Overall, how satisfied are you with the testing process?
               <select id="satisfaction">
                 <option value="">Choose one</option>
                 <option value="5">5 - Very satisfied</option>
@@ -391,7 +391,7 @@ $(function () {
                 <option value="1">1 - Very unsatisfied</option>
               </select>
             </label>
-            <label class="field" for="comments">Comments (optional, please don't include your name)
+            <label class="field" for="comments">Comments (optional, please don't include any personal information):
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
             <button type="button" id="send">Send results</button>
