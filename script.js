@@ -37,6 +37,10 @@ function median(values) {
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
 }
 
+function mean(values) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
 function shuffle(array) {
   const a = [...array];
   for (let i = a.length - 1; i > 0; i--) {
@@ -88,7 +92,8 @@ function bestBy(trials, key) {
     if (!groups.has(t[key])) groups.set(t[key], []);
     groups.get(t[key]).push(t.p);
   });
-  return [...groups].sort((a, b) => median(a[1]) - median(b[1]))[0][0];
+    return shuffle([...groups])
+    .sort((a, b) => median(a[1]) - median(b[1]) || mean(a[1]) - mean(b[1]))[0][0];
 }
 
 /* ---------- color ---------- */
