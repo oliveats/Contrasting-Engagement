@@ -145,7 +145,7 @@ function findTextLightness(hue, sat, cardL, target, mode) {
 function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
-  const textL = findTextLightness(hue, saturation, cardL, contrast, mode);
+  const textL = Math.round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
   const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
@@ -158,12 +158,17 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   };
 }
 
+function toHex(hsl) {
+  const [h, s, l] = hsl.match(/[\d.eE+-]+/g).map(Number);
+  return "#" + hslToRgb(h, s, l).map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
 function colorName(hue) {
   hue = ((hue % 360) + 360) % 360;
   const names = [[25, "Red-Orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
     [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate Blue"],
     [250, "Indigo"], [360, "Violet"]];
-  return names.find(([limit]) => hue < limit)[1];
+  return (names.find(([limit]) => hue < limit) ?? [360, "Violet"])[1];
 }
 
 // "hsl(210, 50%, 12%)" -> "#0f1f2e"
