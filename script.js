@@ -13,8 +13,10 @@ const CONFIG = {
   CONTRAST_TRIALS: 9,
   SATURATION_REPEATS: 3,     // trials per saturation level
   CONTRASTMAX: 21,
-  CONTRASTSTART: 9.5,
-  CONTRASTMIN: 4.5,
+  CONTRASTSTART: 11,
+  CONTRASTMIN: 7,
+  SHIFTEDOFF: 120,
+  VALIDATION_REPEATS: 3
 };
 
 const state = {
@@ -23,8 +25,8 @@ const state = {
   winninghue: null,
   winningcontrast: CONFIG.CONTRASTSTART,
   winningsaturation: null,
-  stepDown: 2.0,
-  stepUp: 1.0,
+  stepDown: 1.0,
+  stepUp: 0.5,
   streak: 0,
   results: [],
 };
@@ -55,7 +57,9 @@ const colorPosition = new Map();
 function nextPosition ({ phase, mode, hue, saturation, contrast }) {
   const colorKey = phase === "contrast"
     ? `${mode}|${hue}|${saturation}|contrast`
-    : `${mode}|${hue}|${saturation}|${contrast}`;
+    : phase === "validation"
+      ? `validation|${condition}`
+      : `${phase}|${mode}|${hue}|${saturation}|contrast`;
   let entry = colorPosition.get(colorKey);
 
   if (!entry) {
@@ -204,7 +208,7 @@ function* calibration() {
   }
 
   // Warm-up (Q1-3), unscored, neutral background
-  yield* block("warmup", Array(3).fill(
+  yield* block("warmup", Array(8).fill(
     { mode: "light", hue: 220, saturation: 14, contrast: 11 }));
 
   // Light/Dark (Q4-13): same number of trials each, in random order
@@ -245,11 +249,12 @@ function* calibration() {
 
   // Validation (Q60-68): light, dark and the final palette, 3 each, mixed order
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
+  const shiftedHue = (state.winninghue + CONFIG.SHIFTEDOFF) % 360;
   const conditions = {
     light: { mode: "light", ...gray },
     dark: { mode: "dark", ...gray },
-    palette: { ...base(), saturation: state.winningsaturation,
-      contrast: state.winningcontrast },
+    palette: { ...base(), saturation: state.winningsaturation, contrast: state.winningcontrast },
+    shifted: { ...base(), hue: shiftedHue, saturation: state.winningsaturation, contrast: state.winningcontrast },
   };
   yield* block("validation", repeat(Object.keys(conditions), 3)
     .map((condition) => ({ condition, ...conditions[condition] })));
@@ -269,7 +274,7 @@ function saveResults(summary) {
     state.results.filter((t) => t.phase === "mode")));
   summary.avgPreferred = Math.round(average(state.results.filter(
     (t) => !["warmup", "mode", "validation"].includes(t.phase) && t.hue === summary.hue)));
-  ["light", "dark", "palette"].forEach((condition) => {
+  ["light", "dark", "palette", "shifted"].forEach((condition) => {
     const times = state.results.filter((t) => t.condition === condition).map((t) => t.p);
     summary[`val_${condition}`] = Math.round(median(times));
   });
