@@ -256,8 +256,27 @@ function* calibration() {
     palette: { ...base(), saturation: state.winningsaturation, contrast: state.winningcontrast },
     shifted: { ...base(), hue: shiftedHue, saturation: state.winningsaturation, contrast: state.winningcontrast },
   };
-  yield* block("validation", repeat(Object.keys(conditions), 3)
-    .map((condition) => ({ condition, ...conditions[condition] })));
+
+  const rotations = [
+    ["light", "palette", "dark", "shifted"],
+    ["light", "shifted", "dark", "palette"],
+    ["dark", "palette", "light", "shifted"],
+    ["dark", "shifted", "light", "palette"],
+    ["palette", "light", "shifted", "dark"],
+    ["palette", "dark", "shifted", "light"],
+    ["shifted", "light", "palette", "dark"],
+    ["shifted", "dark", "palette", "light"],
+  ];
+  const order = rotations[Math.floor(Math.random() * rotations.length)];
+
+  const validationTrials = order.flatMap(condition) =>
+    Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
+      condition,
+      ...conditions[condition],
+    }))
+  );
+  
+  yield* block("validation", validationTrials);
 }
 
 /* ---------- saving ---------- */
