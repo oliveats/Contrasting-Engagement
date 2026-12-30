@@ -54,7 +54,7 @@ function shuffle(array) {
 
 const colorPosition = new Map();
 
-function nextPosition ({ phase, mode, hue, saturation, contrast }) {
+function nextPosition ({ phase, mode, hue, saturation, contrast, condition }) {
   const colorKey = phase === "contrast"
     ? `${mode}|${hue}|${saturation}|contrast`
     : phase === "validation"
@@ -157,6 +157,7 @@ function buildPalette({ mode, hue, saturation, contrast }) {
 }
 
 function colorName(hue) {
+  hue = ((hue % 360) + 360) % 360;
   const names = [[25, "Red-Orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
     [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate Blue"],
     [250, "Indigo"], [360, "Violet"]];
@@ -269,7 +270,7 @@ function* calibration() {
   ];
   const order = rotations[Math.floor(Math.random() * rotations.length)];
 
-  const validationTrials = order.flatMap(condition) =>
+  const validationTrials = order.flatMap((condition) =>
     Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
       condition,
       ...conditions[condition],
@@ -423,8 +424,8 @@ $(function () {
             <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label><br>
             <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label><br>
             <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label><br>
-            <label class="field" for="comments">Comments (optional, please don't include any personal information):
           </div>
+            <label class="field" for="comments">Comments (optional, please don't include any personal information):
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
             <button type="button" id="send">Send Results</button>
@@ -445,25 +446,24 @@ $(function () {
       summary.satisfaction = Number($("#satisfaction").val());
       if (!summary.satisfaction) {
         $("#send-error").remove();
-        $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
+        $('<p id="send-error" role="alert">Choose a satisfaction rating.</p>').insertBefore(this);
         return;
       }
      
-    const visionChecked = $('input[name"vision"]:checked')
+    const visionChecked = $('input[name="vision"]:checked')
       .map(function () { return this.value; })
       .get();
     if (visionChecked.length === 0) {
-      $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
+      $("#send-error").remove();
+      $('<p id="send-error" role="alert">Check at least one vision option.</p>').insertBefore(this);
         return;
       }
       
     summary.comments = $("#comments").val().trim();
-    summary.vision = visionChecked.join(", ")
-    ${"#feedback").remove();
+    summary.vision = visionChecked.join(", ");
+    $("#feedback").remove();
     saveResults(summary);
     });
-    console.table(state.results);
-    console.log(state);
   }
 
   // Neutral colors for the start screen (same as the warm-up)
