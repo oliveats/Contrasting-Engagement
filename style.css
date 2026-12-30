@@ -52,6 +52,7 @@ label {
   padding-top: 15px;
   padding-bottom: 15px;
   font-size: clamp(32px, 8vw, 50px);
+  user-select: none;
 }
 
 .input-radio{
@@ -123,6 +124,7 @@ fieldset {
   display: inline-block;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
 }
 input[type="radio"]:focus-visible + label {
   border-color: var(--text);
