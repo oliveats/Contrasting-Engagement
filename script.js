@@ -416,7 +416,15 @@ $(function () {
                 <option value="1">1 - Very Dissatisfied</option>
               </select>
             </label>
+          <div class="field">Vision Profile (check the box(es) that apply):
+            <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label><br>
+            <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label><br>
+            <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label><br>
+            <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label><br>
+            <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label><br>
+            <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label><br>
             <label class="field" for="comments">Comments (optional, please don't include any personal information):
+          </div>
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
             <button type="button" id="send">Send Results</button>
