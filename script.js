@@ -1,8 +1,8 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, dark: 12 },
-  CARDOFF: { light: 4, dark: 6 },
+  MODE: { light: 78, neutral: 45, dark: 12 },
+  CARDOFF: { light: 4, neutral: 5, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
   BASE_CONTRAST: 11,
@@ -27,6 +27,7 @@ const state = {
   winningsaturation: null,
   stepDown: 1.0,
   stepUp: 0.5,
+  lastDir: null,
   streak: 0,
   results: [],
 };
@@ -145,12 +146,13 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
   const textL = findTextLightness(hue, saturation, cardL, contrast, mode);
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
     text: `hsl(${hue}, ${saturation === 0 ? 0 : 10}%, ${textL}%)`,
     panel: `hsl(${hue}, ${saturation}%, ${cardL + 5}%)`,
-    border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${mode === "light" ? 58 : 35}%)`,
+    border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${borderL}%)`,
     accent: `hsl(${(hue + 35) % 360}, 72%, ${mode === "light" ? 44 : 62}%)`,
     actualContrast: getContrastRatio([hue, saturation, cardL], [hue, saturation === 0 ? 0 : 10, textL]),
   };
@@ -176,18 +178,27 @@ function updateStaircase(isCorrect, r) {
   if (isCorrect && r <= state.scutoff) {
     state.streak++;
     if (state.streak === 2) {
+      if (state.lastDir === "up") {
+        state.stepUp *= 0.75;
+        state.stepDown *= 0.75;
+      }
       state.winningcontrast -= state.stepDown;
+      state.lastDir = "down";
       state.streak = 0;
     }
   } else {
+    if (state.lastDir === "down") {
+      state.stepUp *= 0.75;
+      state.stepDown *= 0.75;
+    }
     state.streak = 0;
     state.winningcontrast += state.stepUp;
-    state.stepUp *= 0.75;
-    state.stepDown *= 0.75;
+    state.lastDir = "up";
   }
   state.winningcontrast = Math.min(CONFIG.CONTRASTMAX,
     Math.max(CONFIG.CONTRASTMIN, state.winningcontrast));
 }
+
 
 /* ---------- the test, in order ---------- */
 
@@ -210,7 +221,8 @@ function* calibration() {
 
   // Warm-up (Q1-3), unscored, neutral background
   yield* block("warmup", Array(8).fill(
-    { mode: "light", hue: 220, saturation: 14, contrast: 11 }));
+    { mode: "neutral", hue: 220, saturation: 10, contrast: 7 }));
+
 
   // Light/Dark (Q4-13): same number of trials each, in random order
   const modeTrials = yield* block("mode",
@@ -248,8 +260,9 @@ function* calibration() {
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
 
-  // Validation (Q60-68): light, dark and the final palette, 3 each, mixed order
+    // Validation: light, dark, final palette, and shifted, 3 each, random order with neutral buffer between sets
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
+  const bufferPalette = { mode: "neutral", hue: 220, saturation: 10, contrast: 7 };
   const shiftedHue = (state.winninghue + CONFIG.SHIFTEDOFF) % 360;
   const conditions = {
     light: { mode: "light", ...gray },
@@ -258,24 +271,18 @@ function* calibration() {
     shifted: { ...base(), hue: shiftedHue, saturation: state.winningsaturation, contrast: state.winningcontrast },
   };
 
-  const rotations = [
-    ["light", "palette", "dark", "shifted"],
-    ["light", "shifted", "dark", "palette"],
-    ["dark", "palette", "light", "shifted"],
-    ["dark", "shifted", "light", "palette"],
-    ["palette", "light", "shifted", "dark"],
-    ["palette", "dark", "shifted", "light"],
-    ["shifted", "light", "palette", "dark"],
-    ["shifted", "dark", "palette", "light"],
-  ];
-  const order = rotations[Math.floor(Math.random() * rotations.length)];
+  const order = shuffle(["light", "dark", "palette", "shifted"]);
 
-  const validationTrials = order.flatMap((condition) =>
-    Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
+  const validationTrials = order.flatMap((condition, idx) => {
+    const blockTrials = Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
       condition,
       ...conditions[condition],
-    }))
-  );
+    }));
+    if (idx < order.length - 1) {
+      blockTrials.push({ condition: "buffer", ...bufferPalette });
+    }
+    return blockTrials;
+  });
   
   yield* block("validation", validationTrials);
 }
@@ -339,16 +346,18 @@ $(function () {
     ["bg", "card", "panel", "border", "text", "accent"].forEach((k) => root.setProperty(`--${k}`, palette[k]));
   }
 
-  function showQuestion() {
+    function showQuestion() {
     startTime = null;
-    current.actualContrast = buildPalette(current).actualContrast;
-    applyColors(buildPalette(current));
+    const palette = buildPalette(current);
+    current.actualContrast = palette.actualContrast;
+    applyColors(palette);
 
     correctPosition = nextPosition(current);
     const chars = Array(6).fill("0");
     chars[correctPosition] = "O";
     $(".question-typed").html(chars.map((c) => `<span>${c}</span>`).join(""));
-    $('input[name="answer"]').prop("checked", false);
+    $('input[name="answer"]').prop("checked", false).blur();
+
 
     // Start timing only once the new screen has actually been drawn
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -432,6 +441,15 @@ $(function () {
           </div>
         </div>
       </fieldset>`);
+        // inside finish()
+    $('input[name="vision"]').on("change", function () {
+      if (this.value === "na" && this.checked) {
+        $('input[name="vision"]').not(this).prop("checked", false);
+      } else if (this.checked) {
+        $('input[name="vision"][value="na"]').prop("checked", false);
+      }
+    });
+
     const summary = {
       mode: state.winningmode,
       hue: state.winninghue,
@@ -440,7 +458,11 @@ $(function () {
       saturation,
       actualContrast: palette.actualContrast,
       ageRange: state.ageRange,
-    };
+      isTouch: navigator.maxTouchPoints > 0,
+      screenWidth: window.innerWidth,
+      screenHeight: window.innerHeight,
+  };
+    
     // Results are saved only after the feedback is filled in
     $("#send").on("click", function () {
       summary.satisfaction = Number($("#satisfaction").val());
