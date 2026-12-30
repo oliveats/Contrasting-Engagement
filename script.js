@@ -459,6 +459,8 @@ $(function () {
       
     summary.comments = $("#comments").val().trim();
     summary.vision = visionChecked.join(", ")
+    ${"#feedback").remove();
+    saveResults(summary);
     });
     console.table(state.results);
     console.log(state);
