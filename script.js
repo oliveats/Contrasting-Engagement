@@ -448,9 +448,17 @@ $(function () {
         $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
         return;
       }
-      summary.comments = $("#comments").val().trim();
-      $("#feedback").remove();
-      saveResults(summary);
+     
+    const visionChecked = $('input[name"vision"]:checked')
+      .map(function () { return this.value; })
+      .get();
+    if (visionChecked.length === 0) {
+      $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
+        return;
+      }
+      
+    summary.comments = $("#comments").val().trim();
+    summary.vision = visionChecked.join(", ")
     });
     console.table(state.results);
     console.log(state);
