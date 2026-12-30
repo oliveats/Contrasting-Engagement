@@ -158,10 +158,6 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   };
 }
 
-function toHex(hsl) {
-  const [h, s, l] = hsl.match(/[\d.eE+-]+/g).map(Number);
-  return "#" + hslToRgb(h, s, l).map((v) => v.toString(16).padStart(2, "0")).join("");
-}
 
 function colorName(hue) {
   hue = ((hue % 360) + 360) % 360;
@@ -173,7 +169,7 @@ function colorName(hue) {
 
 // "hsl(210, 50%, 12%)" -> "#0f1f2e"
 function toHex(hsl) {
-  const [h, s, l] = hsl.match(/[\d.]+/g).map(Number);
+  const [h, s, l] = hsl.match(/[\d.eE+-]+/g).map(Number);
   return "#" + hslToRgb(h, s, l).map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
