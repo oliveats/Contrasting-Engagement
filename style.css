@@ -51,12 +51,11 @@ label {
   text-align: center;
   padding-top: 15px;
   padding-bottom: 15px;
-  font-size: 50px;
+  font-size: clamp(32px, 8vw, 50px);
 }
 
 .input-radio{
   display: inline-block;
-  margin-right: 10px;
   margin-top: 15px;
 }
 
@@ -81,7 +80,7 @@ fieldset {
   border: 2px solid var(--border);
   border-radius: 20px;
   background-color: var(--card);
-  margin-bottom: 10px;
+  margin: 20px auto;
   max-width: 635px;
   display: flex;
   justify-content: center;
@@ -116,10 +115,14 @@ fieldset {
 .input-radio input[type="radio"] {
   position: absolute;
   opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
 }
 .input-radio label {
   display: inline-block;
   cursor: pointer;
+  touch-action: manipulation;
 }
 input[type="radio"]:focus-visible + label {
   border-color: var(--text);
@@ -129,7 +132,7 @@ input[type="radio"]:focus-visible + label {
   font-family: "Sour Gummy", sans-serif;
   text-align: center;
   max-width: 560px;
-  margin: 40px auto;
+  margin: 20px auto;
 }
 
 #start {
@@ -140,6 +143,7 @@ input[type="radio"]:focus-visible + label {
   background-color: var(--card);
   color: var(--text);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* Start screen */
@@ -188,6 +192,7 @@ input[type="radio"]:focus-visible + label {
   border: 2px solid var(--border);
   border-radius: 15px;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .instructions {
