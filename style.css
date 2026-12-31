@@ -218,3 +218,43 @@ input[type="radio"]:focus-visible + label {
 .instructions {
   margin-top: 0;
 }
+
+/* Vision checklist: one tappable box per row */
+fieldset.vision {
+  display: block;
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.vision legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+
+.vision label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.vision input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.vision label:has(input:checked) {
+  background-color: var(--card);
+  border-color: var(--accent);
+}
