@@ -451,7 +451,7 @@ $(function () {
               <legend>Vision Profile (check the box(es) that apply):</legend>
               <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label>
               <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label>
-              <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label>
+              <label><input type="checkbox" name="vision" value="colorb"> Colorblindness</label>
               <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label>
               <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label>
               <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label>
