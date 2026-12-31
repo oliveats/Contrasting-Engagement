@@ -185,6 +185,11 @@ input[type="radio"]:focus-visible + label {
   border-radius: 12px;
 }
 
+.field select option {
+  background-color: var(--card);
+  color: var(--text);
+}
+
 #send {
   font: 700 22px "Sour Gummy", sans-serif;
   padding: 12px 32px;
