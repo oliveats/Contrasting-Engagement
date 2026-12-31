@@ -1,7 +1,7 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, neutral: 60, dark: 12 },
+  MODE: { light: 78, neutral: 45, dark: 12 },
   CARDOFF: { light: 4, neutral: 5, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
@@ -149,7 +149,7 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   // Round away from the card color so the ratio never drops below the target
   const round = mode === "dark" ? Math.ceil : Math.floor;
   const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
-  const borderL = mode === "light" ? 58 : mode === "neutral" ? 45 : 35;
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
@@ -451,7 +451,7 @@ $(function () {
               <legend>Vision Profile (check the box(es) that apply):</legend>
               <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label>
               <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label>
-              <label><input type="checkbox" name="vision" value="colorb"> Colorblindness</label>
+              <label><input type="checkbox" name="vision" value="colorblind"> Colorblind</label>
               <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label>
               <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label>
               <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label>
