@@ -151,7 +151,7 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   const darkText = mode === "light" || mode === "neutral";
   const round = darkText ? Math.floor : Math.ceil;
   const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
-  const borderL = mode === "light" ? 58 : mode === "neutral" ? 72 : 35;
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 46.5 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
