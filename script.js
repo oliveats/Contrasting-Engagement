@@ -1,8 +1,8 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, neutral: 45, dark: 12, start: 91 },
-  CARDOFF: { light: 4, neutral: 5, dark: 6, start: 3 },
+  MODE: { light: 78, neutral: 45, dark: 12 },
+  CARDOFF: { light: 4, neutral: 26, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
   BASE_CONTRAST: 11,
@@ -134,7 +134,7 @@ function getContrastRatio(hsl1, hsl2) {
 function findTextLightness(hue, sat, cardL, target, mode) {
   const textS = sat === 0 ? 0 : 10;
   let near = cardL;
-  const darkText = mode === "light" || mode === "start";
+  const darkText = mode === "light" || mode === "neutral";
   let far = darkText ? 0 : 100;
   for (let i = 0; i < 20; i++) {
     const mid = (near + far) / 2;
@@ -148,7 +148,7 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
   // Round away from the card color so the ratio never drops below the target
-  const darkText = mode === "light" || mode === "start";
+  const darkText = mode === "light" || mode === "neutral";
   const round = darkText ? Math.floor : Math.ceil;
   const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
   const borderL = mode === "light" ? 58 : mode === "neutral" || mode === "start" ? 65 : 35;
@@ -225,10 +225,12 @@ function* calibration() {
     return trials;
   }
 
-  // Warm-up (Q1-3), unscored, neutral background
-  yield* block("warmup", Array(9).fill(
-    { mode: "start", hue: 220, saturation: 13, contrast: 7 }));  // background #E5E7EB
+  const neutral = { mode: "neutral", hue: 220, saturation: 10, contrast: 9 };
 
+
+  // Warm-up (Q1-3), unscored, neutral background
+  yield* block("warmup", Array(9).fill(neutral));
+  
 
   // Light/Dark (Q4-13): same number of trials each, in random order
   const modeTrials = yield* block("mode",
@@ -280,7 +282,6 @@ function* calibration() {
 
     // Validation: light, dark, final palette, and shifted, 3 each, random order with neutral buffer between sets
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
-  const bufferPalette = { mode: "neutral", hue: 220, saturation: 10, contrast: 7 };
   const shiftedHue = (state.winninghue + CONFIG.SHIFTEDOFF) % 360;
   const conditions = {
     light: { mode: "light", ...gray },
@@ -302,7 +303,7 @@ function* calibration() {
       ...conditions[condition],
     }));
     if (idx < order.length - 1) {
-      blockTrials.push({ condition: "buffer", ...bufferPalette });
+      blockTrials.push({ condition: "buffer", ...neutral });
     }
     return blockTrials;
   });
