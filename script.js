@@ -221,7 +221,7 @@ function* calibration() {
   }
 
   // Warm-up (Q1-3), unscored, neutral background
-  yield* block("warmup", Array(8).fill(
+  yield* block("warmup", Array(9).fill(
     { mode: "neutral", hue: 220, saturation: 10, contrast: 7 }));
 
 
