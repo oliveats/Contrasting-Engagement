@@ -1,8 +1,8 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, dark: 12 },
-  CARDOFF: { light: 4, dark: 6 },
+  MODE: { light: 78, neutral: 45, dark: 12 },
+  CARDOFF: { light: 4, neutral: 5, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
   BASE_CONTRAST: 11,
@@ -13,11 +13,10 @@ const CONFIG = {
   CONTRAST_TRIALS: 9,
   SATURATION_REPEATS: 3,     // trials per saturation level
   CONTRASTMAX: 21,
-  CONTRASTSTART: 9.5,
-  CONTRASTMIN: 7,            // WCAG AAA
-  WARMUP_TRIALS: 8,
-  RECHECK_TRIALS: 4,         // contrast recheck after saturation
-  VALIDATION_REPEATS: 3,
+  CONTRASTSTART: 11,
+  CONTRASTMIN: 7,
+  SHIFTEDOFF: 120,
+  VALIDATION_REPEATS: 3
 };
 
 const state = {
@@ -27,7 +26,8 @@ const state = {
   winningcontrast: CONFIG.CONTRASTSTART,
   winningsaturation: null,
   stepDown: 1.0,
-  stepUp: 1.0,
+  stepUp: 0.5,
+  lastDir: null,
   streak: 0,
   results: [],
 };
@@ -55,10 +55,12 @@ function shuffle(array) {
 
 const colorPosition = new Map();
 
-function nextPosition ({ phase, mode, hue, saturation, contrast }) {
-  const colorKey = phase === "contrast" || phase === "recheck"
+function nextPosition ({ phase, mode, hue, saturation, contrast, condition }) {
+  const colorKey = phase === "contrast"
     ? `${mode}|${hue}|${saturation}|contrast`
-    : `${mode}|${hue}|${saturation}|${contrast}`;
+    : phase === "validation"
+      ? `validation|${condition}`
+      : `${phase}|${mode}|${hue}|${saturation}|contrast`;
   let entry = colorPosition.get(colorKey);
 
   if (!entry) {
@@ -143,28 +145,31 @@ function findTextLightness(hue, sat, cardL, target, mode) {
 function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
-  const textL = findTextLightness(hue, saturation, cardL, contrast, mode);
+  const textL = Math.round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
     text: `hsl(${hue}, ${saturation === 0 ? 0 : 10}%, ${textL}%)`,
     panel: `hsl(${hue}, ${saturation}%, ${cardL + 5}%)`,
-    border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${mode === "light" ? 58 : 35}%)`,
+    border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${borderL}%)`,
     accent: `hsl(${(hue + 35) % 360}, 72%, ${mode === "light" ? 44 : 62}%)`,
     actualContrast: getContrastRatio([hue, saturation, cardL], [hue, saturation === 0 ? 0 : 10, textL]),
   };
 }
 
+
 function colorName(hue) {
+  hue = ((hue % 360) + 360) % 360;
   const names = [[25, "Red-Orange"], [45, "Amber"], [65, "Gold"], [135, "Green"],
     [160, "Sage"], [185, "Teal"], [200, "Cyan"], [225, "Slate Blue"],
     [250, "Indigo"], [360, "Violet"]];
-  return names.find(([limit]) => hue < limit)[1];
+  return (names.find(([limit]) => hue < limit) ?? [360, "Violet"])[1];
 }
 
 // "hsl(210, 50%, 12%)" -> "#0f1f2e"
 function toHex(hsl) {
-  const [h, s, l] = hsl.match(/[\d.]+/g).map(Number);
+  const [h, s, l] = hsl.match(/[\d.eE+-]+/g).map(Number);
   return "#" + hslToRgb(h, s, l).map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
@@ -174,18 +179,27 @@ function updateStaircase(isCorrect, r) {
   if (isCorrect && r <= state.scutoff) {
     state.streak++;
     if (state.streak === 2) {
+      if (state.lastDir === "up") {
+        state.stepUp *= 0.75;
+        state.stepDown *= 0.75;
+      }
       state.winningcontrast -= state.stepDown;
+      state.lastDir = "down";
       state.streak = 0;
     }
   } else {
+    if (state.lastDir === "down") {
+      state.stepUp *= 0.75;
+      state.stepDown *= 0.75;
+    }
     state.streak = 0;
     state.winningcontrast += state.stepUp;
-    state.stepUp *= 0.75;
-    state.stepDown *= 0.75;
+    state.lastDir = "up";
   }
   state.winningcontrast = Math.min(CONFIG.CONTRASTMAX,
     Math.max(CONFIG.CONTRASTMIN, state.winningcontrast));
 }
+
 
 /* ---------- the test, in order ---------- */
 
@@ -206,23 +220,24 @@ function* calibration() {
     return trials;
   }
 
-  // Warm-up (Q1-8), unscored, neutral background
-  yield* block("warmup", Array(CONFIG.WARMUP_TRIALS).fill(
-    { mode: "light", hue: 220, saturation: 14, contrast: 11 }));
+  // Warm-up (Q1-3), unscored, neutral background
+  yield* block("warmup", Array(9).fill(
+    { mode: "neutral", hue: 220, saturation: 10, contrast: 7 }));
 
-  // Light/Dark (Q9-14): same number of trials each, in random order
+
+  // Light/Dark (Q4-13): same number of trials each, in random order
   const modeTrials = yield* block("mode",
     repeat(["light", "dark"], CONFIG.MODE_REPEATS).map((mode) =>
       ({ mode, hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST })));
   state.winningmode = bestBy(modeTrials, "mode");
   state.scutoff = CONFIG.SPEEDX * median(modeTrials.map((t) => t.r));
 
-  // Quadrant (Q15-26)
+  // Quadrant (Q14-33)
   const quadrant = yield* block("quadrant",
     repeat(Object.values(CONFIG.HUES), CONFIG.HUE_REPEATS).map((hue) => ({ ...base(), hue })));
   state.winninghue = bestBy(quadrant, "hue");
 
-  // Tuning I (Q27-32) and II (Q33-38): winner's earlier trials stay in the comparison
+  // Tuning I (Q34-39) and II (Q40-45): winner's earlier trials stay in the comparison
   let previous = quadrant.filter((t) => t.hue === state.winninghue);
   for (const [phase, offset] of [["tuning1", 15], ["tuning2", 7.5]]) {
     const center = state.winninghue;
@@ -234,60 +249,43 @@ function* calibration() {
     previous = pool.filter((t) => t.hue === state.winninghue);
   }
 
-  // Contrast (Q39-47): adaptive, so settings are read fresh every trial
+  // Contrast (Q46-53): adaptive, so settings are read fresh every trial
   for (let i = 0; i < CONFIG.CONTRAST_TRIALS; i++) {
     const t = yield { phase: "contrast", ...base(), contrast: state.winningcontrast };
     updateStaircase(t.correct, t.r);
   }
 
-  // Saturation (Q48-56)
+  // Saturation (Q54-59)
   const satTrials = yield* block("saturation",
     repeat(CONFIG.SATURATIONS, CONFIG.SATURATION_REPEATS).map((saturation) =>
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
 
-  // Recheck contrast (Q57-60) using the winning saturation
-  const paletteSettings = () => ({ ...base(), saturation: state.winningsaturation,
-    contrast: state.winningcontrast });
-  state.stepUp = 1.0;
-  state.stepDown = 1.0;
-  state.streak = 0;
-  for (let i = 0; i < CONFIG.RECHECK_TRIALS; i++) {
-    // Start from a ratio this color can actually show
-    state.winningcontrast = Math.max(CONFIG.CONTRASTMIN, Math.min(
-      state.winningcontrast, buildPalette(paletteSettings()).actualContrast));
-    const t = yield { phase: "recheck", ...paletteSettings() };
-    updateStaircase(t.correct, t.r);
-  }
-
-  // Validation (Q61-72): one block per condition, blocks in random order
+    // Validation: light, dark, final palette, and shifted, 3 each, random order with neutral buffer between sets
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
-  const matched = buildPalette(paletteSettings()).actualContrast;
-  const palette = { ...paletteSettings(), contrast: matched };
+  const bufferPalette = { mode: "neutral", hue: 220, saturation: 10, contrast: 7 };
+  const shiftedHue = (state.winninghue + CONFIG.SHIFTEDOFF) % 360;
   const conditions = {
     light: { mode: "light", ...gray },
     dark: { mode: "dark", ...gray },
-    palette,
-    shifted: { ...palette, hue: shiftedHue(palette) },
+    palette: { ...base(), saturation: state.winningsaturation, contrast: state.winningcontrast },
+    shifted: { ...base(), hue: shiftedHue, saturation: state.winningsaturation, contrast: state.winningcontrast },
   };
-  // In rare cases no shifted color can reach the ratio, so lower both to match
-  palette.contrast = conditions.shifted.contrast = Math.min(
-    matched, buildPalette(conditions.shifted).actualContrast);
-  for (const condition of shuffle(Object.keys(conditions))) {
-    yield* block("validation", Array(CONFIG.VALIDATION_REPEATS).fill(
-      { condition, ...conditions[condition] }));
-  }
-}
 
-// A random hue at least 90 degrees away that can show the same contrast
-function shiftedHue(palette) {
-  const options = shuffle([90, 120, 150, 180, 210, 240, 270])
-    .map((offset) => {
-      const hue = (palette.hue + offset) % 360;
-      return { hue, ratio: buildPalette({ ...palette, hue }).actualContrast };
-    });
-  const match = options.find((o) => o.ratio >= palette.contrast - 0.1);
-  return (match || options.sort((a, b) => b.ratio - a.ratio)[0]).hue;
+  const order = shuffle(["light", "dark", "palette", "shifted"]);
+
+  const validationTrials = order.flatMap((condition, idx) => {
+    const blockTrials = Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
+      condition,
+      ...conditions[condition],
+    }));
+    if (idx < order.length - 1) {
+      blockTrials.push({ condition: "buffer", ...bufferPalette });
+    }
+    return blockTrials;
+  });
+  
+  yield* block("validation", validationTrials);
 }
 
 /* ---------- saving ---------- */
@@ -313,7 +311,7 @@ function saveResults(summary) {
     <p id="keep-open"><small>Please don't close this page while your results are saving.</small></p>`);
 
   // "no-cors" sends the data, but the page cannot read Google's reply
-  fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+  fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data), keepalive: true })
     .then(() => {
       $("#keep-open").remove();
       $("#status").text("Results sent. Thank you! Help us reach as many people as possible by sharing our link: tinyurl.com/colorpalette27")
@@ -323,7 +321,7 @@ function saveResults(summary) {
       $('<button type="button">Retry</button>').insertAfter("#status").on("click", function () {
         $(this).remove();
         $("#status").text("Saving...");
-        fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+        fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data), keepalive: true })
           .then(() => {
             $("#keep-open").remove();
             $("#status").text("Results sent. Thank you!");
@@ -349,16 +347,18 @@ $(function () {
     ["bg", "card", "panel", "border", "text", "accent"].forEach((k) => root.setProperty(`--${k}`, palette[k]));
   }
 
-  function showQuestion() {
+    function showQuestion() {
     startTime = null;
-    current.actualContrast = buildPalette(current).actualContrast;
-    applyColors(buildPalette(current));
+    const palette = buildPalette(current);
+    current.actualContrast = palette.actualContrast;
+    applyColors(palette);
 
     correctPosition = nextPosition(current);
     const chars = Array(6).fill("0");
     chars[correctPosition] = "O";
     $(".question-typed").html(chars.map((c) => `<span>${c}</span>`).join(""));
-    $('input[name="answer"]').prop("checked", false);
+    $('input[name="answer"]').prop("checked", false).blur();
+
 
     // Start timing only once the new screen has actually been drawn
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -427,6 +427,14 @@ $(function () {
                 <option value="1">1 - Very Dissatisfied</option>
               </select>
             </label>
+          <div class="field">Vision Profile (check the box(es) that apply):
+            <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label><br>
+            <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label><br>
+            <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label><br>
+            <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label><br>
+            <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label><br>
+            <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label><br>
+          </div>
             <label class="field" for="comments">Comments (optional, please don't include any personal information):
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
@@ -434,6 +442,15 @@ $(function () {
           </div>
         </div>
       </fieldset>`);
+        // inside finish()
+    $('input[name="vision"]').on("change", function () {
+      if (this.value === "na" && this.checked) {
+        $('input[name="vision"]').not(this).prop("checked", false);
+      } else if (this.checked) {
+        $('input[name="vision"][value="na"]').prop("checked", false);
+      }
+    });
+
     const summary = {
       mode: state.winningmode,
       hue: state.winninghue,
@@ -442,35 +459,35 @@ $(function () {
       saturation,
       actualContrast: palette.actualContrast,
       ageRange: state.ageRange,
-      vision: state.vision,
-      isTouch: window.matchMedia("(pointer: coarse)").matches,
-      screenWidth: window.screen.width,
-      screenHeight: window.screen.height,
-    };
+      isTouch: navigator.maxTouchPoints > 0,
+      screenWidth: window.innerWidth,
+      screenHeight: window.innerHeight,
+  };
+    
     // Results are saved only after the feedback is filled in
     $("#send").on("click", function () {
       summary.satisfaction = Number($("#satisfaction").val());
       if (!summary.satisfaction) {
         $("#send-error").remove();
-        $('<p id="send-error" role="alert">Choose a satisfaction rating first.</p>').insertBefore(this);
+        $('<p id="send-error" role="alert">Choose a satisfaction rating.</p>').insertBefore(this);
         return;
       }
-      summary.comments = $("#comments").val().trim();
-      $("#feedback").remove();
-      saveResults(summary);
+     
+    const visionChecked = $('input[name="vision"]:checked')
+      .map(function () { return this.value; })
+      .get();
+    if (visionChecked.length === 0) {
+      $("#send-error").remove();
+      $('<p id="send-error" role="alert">Check at least one vision option.</p>').insertBefore(this);
+        return;
+      }
+      
+    summary.comments = $("#comments").val().trim();
+    summary.vision = visionChecked.join(", ");
+    $("#feedback").remove();
+    saveResults(summary);
     });
-    console.table(state.results);
-    console.log(state);
   }
-
-  // "None" and "Prefer not to say" can't be combined with other answers
-  $('input[name="vision"]').on("change", function () {
-    if (!this.checked) return;
-    const alone = (box) => box.hasAttribute("data-alone");
-    $('input[name="vision"]').not(this)
-      .filter((i, box) => alone(this) || alone(box))
-      .prop("checked", false);
-  });
 
   // Neutral colors for the start screen (same as the warm-up)
   applyColors(buildPalette(current));
@@ -479,11 +496,6 @@ $(function () {
     state.ageRange = $("#age-range").val();
     if (!state.ageRange) {
       $("#intro-error").text("Choose your age range to start.");
-      return;
-    }
-    state.vision = $('input[name="vision"]:checked').map((i, box) => box.value).get().join(", ");
-    if (!state.vision) {
-      $("#intro-error").text("Answer the vision question to start.");
       return;
     }
     $("#intro").remove();
