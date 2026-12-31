@@ -1,8 +1,8 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, neutral: 45, dark: 12 },
-  CARDOFF: { light: 4, neutral: 5, dark: 6 },
+  MODE: { light: 78, neutral: 45, dark: 12, start: 91 },
+  CARDOFF: { light: 4, neutral: 5, dark: 6, start: 3 },
   PENALTY: 1500,
   SPEEDX: 1.15,
   BASE_CONTRAST: 11,
@@ -134,7 +134,8 @@ function getContrastRatio(hsl1, hsl2) {
 function findTextLightness(hue, sat, cardL, target, mode) {
   const textS = sat === 0 ? 0 : 10;
   let near = cardL;
-  let far = mode === "dark" ? 100 : 0; // gray screens use dark text
+  const darkText = mode === "light" || mode === "start";
+  let far = darkText ? 0 : 100;
   for (let i = 0; i < 20; i++) {
     const mid = (near + far) / 2;
     if (getContrastRatio([hue, sat, cardL], [hue, textS, mid]) >= target) far = mid;
@@ -147,16 +148,17 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
   // Round away from the card color so the ratio never drops below the target
-  const round = mode === "dark" ? Math.ceil : Math.floor;
+  const darkText = mode === "light" || mode === "start";
+  const round = darkText ? Math.floor : Math.ceil;
   const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
-  const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
+  const borderL = mode === "light" ? 58 : mode === "neutral" || mode === "start" ? 65 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
     text: `hsl(${hue}, ${saturation === 0 ? 0 : 10}%, ${textL}%)`,
     panel: `hsl(${hue}, ${saturation}%, ${cardL + 5}%)`,
     border: `hsl(${hue}, ${Math.min(saturation, 20)}%, ${borderL}%)`,
-    accent: `hsl(${(hue + 35) % 360}, 72%, ${mode === "light" ? 44 : 62}%)`,
+    accent: `hsl(${(hue + 35) % 360}, 72%, ${darkText ? 44 : 62}%)`,
     actualContrast: getContrastRatio([hue, saturation, cardL], [hue, saturation === 0 ? 0 : 10, textL]),
   };
 }
@@ -225,7 +227,7 @@ function* calibration() {
 
   // Warm-up (Q1-3), unscored, neutral background
   yield* block("warmup", Array(9).fill(
-    { mode: "neutral", hue: 220, saturation: 10, contrast: 7 }));
+    { mode: "start", hue: 220, saturation: 13, contrast: 7 }));  // background #E5E7EB
 
 
   // Light/Dark (Q4-13): same number of trials each, in random order
@@ -451,7 +453,7 @@ $(function () {
               <legend>Vision Profile (check the box(es) that apply):</legend>
               <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label>
               <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label>
-              <label><input type="checkbox" name="vision" value="colorblind"> Colorblind</label>
+              <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label>
               <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label>
               <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label>
               <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label>
