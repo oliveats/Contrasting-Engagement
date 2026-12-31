@@ -1,7 +1,7 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, neutral: 45, dark: 12 },
+  MODE: { light: 78, neutral: 60, dark: 12 },
   CARDOFF: { light: 4, neutral: 5, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
@@ -16,7 +16,8 @@ const CONFIG = {
   CONTRASTSTART: 11,
   CONTRASTMIN: 7,
   SHIFTEDOFF: 120,
-  VALIDATION_REPEATS: 3
+  VALIDATION_REPEATS: 3,
+  RECHECK_TRIALS: 4          // contrast recheck after saturation
 };
 
 const state = {
@@ -56,7 +57,7 @@ function shuffle(array) {
 const colorPosition = new Map();
 
 function nextPosition ({ phase, mode, hue, saturation, contrast, condition }) {
-  const colorKey = phase === "contrast"
+  const colorKey = phase === "contrast" || phase === "recheck"
     ? `${mode}|${hue}|${saturation}|contrast`
     : phase === "validation"
       ? `validation|${condition}`
@@ -133,7 +134,7 @@ function getContrastRatio(hsl1, hsl2) {
 function findTextLightness(hue, sat, cardL, target, mode) {
   const textS = sat === 0 ? 0 : 10;
   let near = cardL;
-  let far = mode === "light" ? 0 : 100;
+  let far = mode === "dark" ? 100 : 0; // gray screens use dark text
   for (let i = 0; i < 20; i++) {
     const mid = (near + far) / 2;
     if (getContrastRatio([hue, sat, cardL], [hue, textS, mid]) >= target) far = mid;
@@ -145,8 +146,10 @@ function findTextLightness(hue, sat, cardL, target, mode) {
 function buildPalette({ mode, hue, saturation, contrast }) {
   const bgL = CONFIG.MODE[mode];
   const cardL = bgL + CONFIG.CARDOFF[mode];
-  const textL = Math.round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
-  const borderL = mode === "light" ? 58 : mode === "neutral" ? 65 : 35;
+  // Round away from the card color so the ratio never drops below the target
+  const round = mode === "dark" ? Math.ceil : Math.floor;
+  const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 45 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
@@ -261,6 +264,18 @@ function* calibration() {
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
 
+  // Recheck contrast using the winning saturation
+  const final = () => ({ ...base(), saturation: state.winningsaturation,
+    contrast: state.winningcontrast });
+  Object.assign(state, { stepDown: 1.0, stepUp: 0.5, lastDir: null, streak: 0 });
+  for (let i = 0; i < CONFIG.RECHECK_TRIALS; i++) {
+    // Start from a ratio this color can actually show
+    state.winningcontrast = Math.max(CONFIG.CONTRASTMIN,
+      Math.min(state.winningcontrast, buildPalette(final()).actualContrast));
+    const t = yield { phase: "recheck", ...final() };
+    updateStaircase(t.correct, t.r);
+  }
+
     // Validation: light, dark, final palette, and shifted, 3 each, random order with neutral buffer between sets
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
   const bufferPalette = { mode: "neutral", hue: 220, saturation: 10, contrast: 7 };
@@ -271,6 +286,11 @@ function* calibration() {
     palette: { ...base(), saturation: state.winningsaturation, contrast: state.winningcontrast },
     shifted: { ...base(), hue: shiftedHue, saturation: state.winningsaturation, contrast: state.winningcontrast },
   };
+
+  // Use a ratio both colors can show, so only the hue differs
+  const matched = Math.min(buildPalette(conditions.palette).actualContrast,
+    buildPalette(conditions.shifted).actualContrast);
+  conditions.palette.contrast = conditions.shifted.contrast = matched;
 
   const order = shuffle(["light", "dark", "palette", "shifted"]);
 
@@ -427,14 +447,15 @@ $(function () {
                 <option value="1">1 - Very Dissatisfied</option>
               </select>
             </label>
-          <div class="field">Vision Profile (check the box(es) that apply):
-            <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label><br>
-            <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label><br>
-            <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label><br>
-            <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label><br>
-            <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label><br>
-            <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label><br>
-          </div>
+            <fieldset class="vision">
+              <legend>Vision Profile (check the box(es) that apply):</legend>
+              <label><input type="checkbox" name="vision" value="lenses"> Glasses/Contacts</label>
+              <label><input type="checkbox" name="vision" value="astigmatism"> Astigmatism</label>
+              <label><input type="checkbox" name="vision" value="colorb"> Colorblind</label>
+              <label><input type="checkbox" name="vision" value="glare"> Light/Glare Sensitivity</label>
+              <label><input type="checkbox" name="vision" value="na"> None/Prefer not to say</label>
+              <label><input type="checkbox" name="vision" value="other"> Other, state in Comments</label>
+            </fieldset>
             <label class="field" for="comments">Comments (optional, please don't include any personal information):
               <textarea id="comments" rows="4" maxlength="500"></textarea>
             </label>
