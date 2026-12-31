@@ -14,7 +14,10 @@ const CONFIG = {
   SATURATION_REPEATS: 3,     // trials per saturation level
   CONTRASTMAX: 21,
   CONTRASTSTART: 9.5,
-  CONTRASTMIN: 4.5,
+  CONTRASTMIN: 7,            // WCAG AAA
+  WARMUP_TRIALS: 8,
+  RECHECK_TRIALS: 4,         // contrast recheck after saturation
+  VALIDATION_REPEATS: 3,
 };
 
 const state = {
@@ -23,7 +26,7 @@ const state = {
   winninghue: null,
   winningcontrast: CONFIG.CONTRASTSTART,
   winningsaturation: null,
-  stepDown: 2.0,
+  stepDown: 1.0,
   stepUp: 1.0,
   streak: 0,
   results: [],
@@ -53,7 +56,7 @@ function shuffle(array) {
 const colorPosition = new Map();
 
 function nextPosition ({ phase, mode, hue, saturation, contrast }) {
-  const colorKey = phase === "contrast"
+  const colorKey = phase === "contrast" || phase === "recheck"
     ? `${mode}|${hue}|${saturation}|contrast`
     : `${mode}|${hue}|${saturation}|${contrast}`;
   let entry = colorPosition.get(colorKey);
@@ -203,23 +206,23 @@ function* calibration() {
     return trials;
   }
 
-  // Warm-up (Q1-3), unscored, neutral background
-  yield* block("warmup", Array(3).fill(
+  // Warm-up (Q1-8), unscored, neutral background
+  yield* block("warmup", Array(CONFIG.WARMUP_TRIALS).fill(
     { mode: "light", hue: 220, saturation: 14, contrast: 11 }));
 
-  // Light/Dark (Q4-13): same number of trials each, in random order
+  // Light/Dark (Q9-14): same number of trials each, in random order
   const modeTrials = yield* block("mode",
     repeat(["light", "dark"], CONFIG.MODE_REPEATS).map((mode) =>
       ({ mode, hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST })));
   state.winningmode = bestBy(modeTrials, "mode");
   state.scutoff = CONFIG.SPEEDX * median(modeTrials.map((t) => t.r));
 
-  // Quadrant (Q14-33)
+  // Quadrant (Q15-26)
   const quadrant = yield* block("quadrant",
     repeat(Object.values(CONFIG.HUES), CONFIG.HUE_REPEATS).map((hue) => ({ ...base(), hue })));
   state.winninghue = bestBy(quadrant, "hue");
 
-  // Tuning I (Q34-39) and II (Q40-45): winner's earlier trials stay in the comparison
+  // Tuning I (Q27-32) and II (Q33-38): winner's earlier trials stay in the comparison
   let previous = quadrant.filter((t) => t.hue === state.winninghue);
   for (const [phase, offset] of [["tuning1", 15], ["tuning2", 7.5]]) {
     const center = state.winninghue;
@@ -231,28 +234,60 @@ function* calibration() {
     previous = pool.filter((t) => t.hue === state.winninghue);
   }
 
-  // Contrast (Q46-53): adaptive, so settings are read fresh every trial
+  // Contrast (Q39-47): adaptive, so settings are read fresh every trial
   for (let i = 0; i < CONFIG.CONTRAST_TRIALS; i++) {
     const t = yield { phase: "contrast", ...base(), contrast: state.winningcontrast };
     updateStaircase(t.correct, t.r);
   }
 
-  // Saturation (Q54-59)
+  // Saturation (Q48-56)
   const satTrials = yield* block("saturation",
     repeat(CONFIG.SATURATIONS, CONFIG.SATURATION_REPEATS).map((saturation) =>
       ({ ...base(), saturation, contrast: state.winningcontrast })));
   state.winningsaturation = bestBy(satTrials, "saturation");
 
-  // Validation (Q60-68): light, dark and the final palette, 3 each, mixed order
+  // Recheck contrast (Q57-60) using the winning saturation
+  const paletteSettings = () => ({ ...base(), saturation: state.winningsaturation,
+    contrast: state.winningcontrast });
+  state.stepUp = 1.0;
+  state.stepDown = 1.0;
+  state.streak = 0;
+  for (let i = 0; i < CONFIG.RECHECK_TRIALS; i++) {
+    // Start from a ratio this color can actually show
+    state.winningcontrast = Math.max(CONFIG.CONTRASTMIN, Math.min(
+      state.winningcontrast, buildPalette(paletteSettings()).actualContrast));
+    const t = yield { phase: "recheck", ...paletteSettings() };
+    updateStaircase(t.correct, t.r);
+  }
+
+  // Validation (Q61-72): one block per condition, blocks in random order
   const gray = { hue: 0, saturation: 0, contrast: CONFIG.BASE_CONTRAST };
+  const matched = buildPalette(paletteSettings()).actualContrast;
+  const palette = { ...paletteSettings(), contrast: matched };
   const conditions = {
     light: { mode: "light", ...gray },
     dark: { mode: "dark", ...gray },
-    palette: { ...base(), saturation: state.winningsaturation,
-      contrast: state.winningcontrast },
+    palette,
+    shifted: { ...palette, hue: shiftedHue(palette) },
   };
-  yield* block("validation", repeat(Object.keys(conditions), 3)
-    .map((condition) => ({ condition, ...conditions[condition] })));
+  // In rare cases no shifted color can reach the ratio, so lower both to match
+  palette.contrast = conditions.shifted.contrast = Math.min(
+    matched, buildPalette(conditions.shifted).actualContrast);
+  for (const condition of shuffle(Object.keys(conditions))) {
+    yield* block("validation", Array(CONFIG.VALIDATION_REPEATS).fill(
+      { condition, ...conditions[condition] }));
+  }
+}
+
+// A random hue at least 90 degrees away that can show the same contrast
+function shiftedHue(palette) {
+  const options = shuffle([90, 120, 150, 180, 210, 240, 270])
+    .map((offset) => {
+      const hue = (palette.hue + offset) % 360;
+      return { hue, ratio: buildPalette({ ...palette, hue }).actualContrast };
+    });
+  const match = options.find((o) => o.ratio >= palette.contrast - 0.1);
+  return (match || options.sort((a, b) => b.ratio - a.ratio)[0]).hue;
 }
 
 /* ---------- saving ---------- */
@@ -269,7 +304,7 @@ function saveResults(summary) {
     state.results.filter((t) => t.phase === "mode")));
   summary.avgPreferred = Math.round(average(state.results.filter(
     (t) => !["warmup", "mode", "validation"].includes(t.phase) && t.hue === summary.hue)));
-  ["light", "dark", "palette"].forEach((condition) => {
+  ["light", "dark", "palette", "shifted"].forEach((condition) => {
     const times = state.results.filter((t) => t.condition === condition).map((t) => t.p);
     summary[`val_${condition}`] = Math.round(median(times));
   });
@@ -407,6 +442,10 @@ $(function () {
       saturation,
       actualContrast: palette.actualContrast,
       ageRange: state.ageRange,
+      vision: state.vision,
+      isTouch: window.matchMedia("(pointer: coarse)").matches,
+      screenWidth: window.screen.width,
+      screenHeight: window.screen.height,
     };
     // Results are saved only after the feedback is filled in
     $("#send").on("click", function () {
@@ -424,6 +463,15 @@ $(function () {
     console.log(state);
   }
 
+  // "None" and "Prefer not to say" can't be combined with other answers
+  $('input[name="vision"]').on("change", function () {
+    if (!this.checked) return;
+    const alone = (box) => box.hasAttribute("data-alone");
+    $('input[name="vision"]').not(this)
+      .filter((i, box) => alone(this) || alone(box))
+      .prop("checked", false);
+  });
+
   // Neutral colors for the start screen (same as the warm-up)
   applyColors(buildPalette(current));
 
@@ -431,6 +479,11 @@ $(function () {
     state.ageRange = $("#age-range").val();
     if (!state.ageRange) {
       $("#intro-error").text("Choose your age range to start.");
+      return;
+    }
+    state.vision = $('input[name="vision"]:checked').map((i, box) => box.value).get().join(", ");
+    if (!state.vision) {
+      $("#intro-error").text("Answer the vision question to start.");
       return;
     }
     $("#intro").remove();
