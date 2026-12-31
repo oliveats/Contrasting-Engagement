@@ -311,7 +311,7 @@ function saveResults(summary) {
     <p id="keep-open"><small>Please don't close this page while your results are saving.</small></p>`);
 
   // "no-cors" sends the data, but the page cannot read Google's reply
-  fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+  fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data), keepalive: true })
     .then(() => {
       $("#keep-open").remove();
       $("#status").text("Results sent. Thank you! Help us reach as many people as possible by sharing our link: tinyurl.com/colorpalette27")
@@ -321,7 +321,7 @@ function saveResults(summary) {
       $('<button type="button">Retry</button>').insertAfter("#status").on("click", function () {
         $(this).remove();
         $("#status").text("Saving...");
-        fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) })
+        fetch(CONFIG.SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data), keepalive: true })
           .then(() => {
             $("#keep-open").remove();
             $("#status").text("Results sent. Thank you!");
