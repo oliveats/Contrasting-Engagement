@@ -51,12 +51,12 @@ label {
   text-align: center;
   padding-top: 15px;
   padding-bottom: 15px;
-  font-size: 50px;
+  font-size: clamp(32px, 8vw, 50px);
+  user-select: none;
 }
 
 .input-radio{
   display: inline-block;
-  margin-right: 10px;
   margin-top: 15px;
 }
 
@@ -81,7 +81,7 @@ fieldset {
   border: 2px solid var(--border);
   border-radius: 20px;
   background-color: var(--card);
-  margin-bottom: 10px;
+  margin: 20px auto;
   max-width: 635px;
   display: flex;
   justify-content: center;
@@ -92,8 +92,7 @@ fieldset {
   border-radius: 15px;
   background-color: var(--panel);
   padding: 20px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin: 10px auto;
   max-width: 560px;
   width: 90%;
 }
@@ -116,10 +115,15 @@ fieldset {
 .input-radio input[type="radio"] {
   position: absolute;
   opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
 }
 .input-radio label {
   display: inline-block;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
 }
 input[type="radio"]:focus-visible + label {
   border-color: var(--text);
@@ -129,7 +133,7 @@ input[type="radio"]:focus-visible + label {
   font-family: "Sour Gummy", sans-serif;
   text-align: center;
   max-width: 560px;
-  margin: 40px auto;
+  margin: 20px auto;
 }
 
 #start {
@@ -140,6 +144,7 @@ input[type="radio"]:focus-visible + label {
   background-color: var(--card);
   color: var(--text);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* Start screen */
@@ -180,6 +185,11 @@ input[type="radio"]:focus-visible + label {
   border-radius: 12px;
 }
 
+.field select option {
+  background-color: var(--card);
+  color: var(--text);
+}
+
 #send {
   font: 700 22px "Sour Gummy", sans-serif;
   padding: 12px 32px;
@@ -188,6 +198,7 @@ input[type="radio"]:focus-visible + label {
   border: 2px solid var(--border);
   border-radius: 15px;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .instructions {
@@ -206,45 +217,4 @@ input[type="radio"]:focus-visible + label {
 
 .instructions {
   margin-top: 0;
-}
-
-/* Vision checklist: one tappable box per row */
-fieldset.vision {
-  display: block;
-  max-width: 320px;
-  margin: 0 auto 16px;
-  padding: 0;
-  border: none;
-  background: none;
-  text-align: left;
-}
-
-.vision legend {
-  padding: 0;
-  margin-bottom: 6px;
-  font-weight: 400;
-}
-
-.vision label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding: 12px;
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-.vision input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.vision label:has(input:checked) {
-  background-color: var(--panel);
-  border-color: var(--accent);
 }
