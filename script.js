@@ -151,7 +151,7 @@ function buildPalette({ mode, hue, saturation, contrast }) {
   const darkText = mode === "light" || mode === "neutral";
   const round = darkText ? Math.floor : Math.ceil;
   const textL = round(findTextLightness(hue, saturation, cardL, contrast, mode) * 100) / 100;
-  const borderL = mode === "light" ? 58 : mode === "neutral" || mode === "start" ? 65 : 35;
+  const borderL = mode === "light" ? 58 : mode === "neutral" ? 72 : 35;
   return {
     bg: `hsl(${hue}, ${saturation}%, ${bgL}%)`,
     card: `hsl(${hue}, ${saturation}%, ${cardL}%)`,
@@ -225,7 +225,7 @@ function* calibration() {
     return trials;
   }
 
-  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 9 };
+  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 5.3 };
 
 
   // Warm-up (Q1-3), unscored, neutral background
