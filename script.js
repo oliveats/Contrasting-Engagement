@@ -225,7 +225,7 @@ function* calibration() {
     return trials;
   }
 
-  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 4.8 };
+  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 4.9 };
 
 
   // Warm-up (Q1-3), unscored, neutral background
