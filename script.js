@@ -225,7 +225,7 @@ function* calibration() {
     return trials;
   }
 
-  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 4.9 };
+  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 5 };
 
 
   // Warm-up (Q1-3), unscored, neutral background
@@ -297,16 +297,14 @@ function* calibration() {
 
   const order = shuffle(["light", "dark", "palette", "shifted"]);
 
-  const validationTrials = order.flatMap((condition, idx) => {
-    const blockTrials = Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
+  const validationTrials = order.flatMap((condition) => [
+    { condition: "buffer", ...neutral },
+    ...Array(CONFIG.VALIDATION_REPEATS).fill(null).map(() => ({
       condition,
       ...conditions[condition],
-    }));
-    if (idx < order.length - 1) {
-      blockTrials.push({ condition: "buffer", ...neutral });
-    }
-    return blockTrials;
-  });
+    })),
+  ]);
+
   
   yield* block("validation", validationTrials);
 }
