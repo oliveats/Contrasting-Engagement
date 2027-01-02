@@ -1,7 +1,7 @@
 const CONFIG = {
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyDF4qQ3dJQ9q6CCocQifUKW2E-yw-I0cnKnP2sS83EkCl9bKiFYyilFISVpSW-HUlF/exec",
   HUES: { amber: 35, sage: 145, slate: 210, violet: 240 },
-  MODE: { light: 78, neutral: 43, dark: 12 },
+  MODE: { light: 78, neutral: 43.46, dark: 12 },
   CARDOFF: { light: 4, neutral: 5, dark: 6 },
   PENALTY: 1500,
   SPEEDX: 1.15,
@@ -225,7 +225,7 @@ function* calibration() {
     return trials;
   }
 
-  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 5 };
+  const neutral = { mode: "neutral", hue: 0, saturation: 0, contrast: 6 };
 
 
   // Warm-up (Q1-3), unscored, neutral background
